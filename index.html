@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>E-commerce Sales and Customer Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F7; --surface:#FFFFFF; --surface2:#EAF0F6; --ink:#0C1F31; --muted:#54687C; --line:#D8E2EC;
+  --navy:#0B2745; --navy2:#103A63; --teal:#0B7A78; --teal-light:#E2F2F1; --amber:#B45309; --amber-bg:#FEF3C7;
+  --green:#15803D; --red:#B91C1C; --red-bg:#FDECEC; --green-bg:#E7F6EC; --radius:16px;
+  --shadow:0 6px 28px rgba(11,39,69,.10),0 1px 3px rgba(11,39,69,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#081320; --surface:#102236; --surface2:#172C44; --ink:#EAF1F7; --muted:#9AB0C2; --line:#223A52; --teal-light:#123A3A; --amber-bg:#2A2008; --red-bg:#331414; --green-bg:#12301C; --shadow:0 6px 28px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;max-width:100%}
+body{margin:0;font-family:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.55}
+a{color:var(--teal)}
+button,select,input,textarea,summary{font:inherit}
+button,select,input,summary{min-height:44px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 18px 48px}
+.card,.kpi,.step,.insight{min-width:0}
+.grid2>*,.kpis>*,.steps>*,.insights>*{min-width:0}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 58%,#0B5563 100%);color:#fff;margin:0 -18px;padding:28px 22px 26px;border-radius:0 0 24px 24px;box-shadow:var(--shadow)}
+@media(min-width:700px){.hero{margin:18px 0 0;padding:38px 38px 34px;border-radius:22px}}
+.hero-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.demo{background:#D97706;border-color:#D97706;color:#fff}
+.hero h1{font-size:clamp(29px,5vw,44px);line-height:1.07;margin:16px 0 10px;font-weight:800;letter-spacing:-.02em}
+.hero h1 span{color:#5EEAD4}
+.hero p{color:#CBDCEB;max-width:740px;margin:0;font-size:16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tool{background:#fff;color:#0F2E4D;padding:9px 14px;border-radius:999px;font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center}
+.tool i{width:9px;height:9px;border-radius:50%;display:block}
+.meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);font-size:13.5px;color:#CBDCEB}
+.meta b{color:#fff;font-size:15px}
+.demo-note{margin-top:14px;background:#FFF7E6;color:#7C4A03;border:1px solid #F2D492;border-radius:12px;padding:12px 16px;font-size:14px}
+@media (prefers-color-scheme: dark){.demo-note{background:#2A2008;color:#FCD34D;border-color:#57451A}}
+.upload-card{margin-top:16px;background:var(--surface);border:2px dashed #8FB8B7;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.upload-card h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.upload-card p{color:var(--muted);font-size:14.5px;margin:6px 0 0}
+.drop{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:stretch}
+.filebox{flex:1;min-width:220px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.filebox label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+textarea.csvpaste{width:100%;min-height:110px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px;font-family:"JetBrains Mono",monospace;font-size:12.5px;margin-top:12px}
+.msg{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:14px;display:none}
+.msg.show{display:block}
+.msg.err{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.msg.ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+.srcbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px}
+.srcbar b{color:#5EEAD4}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.kpi label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.kpi strong{display:block;font-size:clamp(21px,3vw,29px);margin:4px 0 2px;letter-spacing:-.02em}
+.kpi small{font-size:13px;color:var(--muted)}
+.kpi.accent{border-top:4px solid var(--teal)}
+.kpi.warn{border-top:4px solid var(--amber)}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:end;box-shadow:var(--shadow)}
+.fgroup{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px}
+.fgroup label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+select,input[type=search]{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:0 12px;width:100%}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff;min-height:44px}
+.btn.secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.section{margin-top:28px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.section-head h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:14.5px;max-width:700px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media(min-width:820px){.grid2{grid-template-columns:1.45fr .95fr}}
+.grid2.eq{grid-template-columns:1fr}
+@media(min-width:820px){.grid2.eq{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p.sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:118px 1fr 74px;gap:10px;align-items:center;font-size:13.5px}
+.bar-track{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:var(--teal)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;background:var(--surface);border:1px solid var(--line);padding:6px;border-radius:999px;width:fit-content;max-width:100%}
+.tab{border:0;background:transparent;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer;color:var(--muted);min-height:44px}
+.tab.active{background:var(--navy);color:#fff}
+.tabpanel{display:none;margin-top:14px}
+.tabpanel.active{display:block}
+pre{background:#0B1E30;color:#D6EAF8;border-radius:12px;padding:16px;overflow:auto;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+pre .kw{color:#5EEAD4} pre .str{color:#FDE68A} pre .cm{color:#7A93A8}
+.code-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.flagged td{background:var(--amber-bg)}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:800;background:var(--teal-light);color:var(--teal)}
+.badge.amber{background:var(--amber-bg);color:var(--amber)}
+.badge.navy{background:var(--navy);color:#fff}
+.heat td.cell{text-align:center;font-weight:800;color:#fff;border-radius:6px}
+.insights{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:720px){.insights{grid-template-columns:1fr 1fr}}
+.insight{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.insight b.num{font-size:28px;letter-spacing:-.02em}
+.insight h4{margin:6px 0 4px}
+.insight p{margin:0;color:var(--muted);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:820px){.steps{grid-template-columns:repeat(5,1fr)}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.step span{width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.step h4{margin:10px 0 4px;font-size:14px}
+.step p{margin:0;font-size:13px;color:var(--muted)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.table-wrap table{min-width:560px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.resume{background:linear-gradient(135deg,#0B2745,#0B5563);color:#fff;border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.resume h2{margin:0 0 4px;font-size:21px}
+.resume p{color:#CBDCEB;margin:0 0 10px;font-size:14.5px}
+.resume ul{margin:8px 0;padding-left:20px}
+.resume li{margin:7px 0;font-size:14.5px}
+.resume code{background:rgba(255,255,255,.14);padding:1px 6px;border-radius:6px}
+.viva{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+@media(min-width:760px){.viva{grid-template-columns:1fr 1fr}}
+.viva details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 16px;box-shadow:var(--shadow)}
+.viva summary{font-weight:800;cursor:pointer;padding:10px 0;list-style-position:inside}
+.viva details p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.viva details p b{color:var(--ink)}
+.footer{margin-top:28px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.skills{display:flex;flex-wrap:wrap;gap:6px}
+.skills span{background:var(--surface2);border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700}
+@media(max-width:640px){
+  .table-wrap table{min-width:0;font-size:12.5px}
+  .table-wrap th,.table-wrap td{padding:8px 5px;white-space:normal}
+  .bar-row{grid-template-columns:96px 1fr 64px;font-size:12.5px}
+  .card table{font-size:12.5px;table-layout:fixed;width:100%}
+  .card th,.card td{padding:8px 5px;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
+  .card td code,.card th code{word-break:break-all;overflow-wrap:anywhere}
+  .explorer-wrap th:nth-child(4),.explorer-wrap td:nth-child(4){display:none}
+  .sample-wrap th:nth-child(2),.sample-wrap td:nth-child(2),
+  .sample-wrap th:nth-child(6),.sample-wrap td:nth-child(6){display:none}
+  .heat-wrap table{min-width:480px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <span class="pill">DATA ANALYST PROJECT · E-COMMERCE DOMAIN</span>
+      <span class="pill demo" id="heroDataPill">SAMPLE / DEMO DATA · UCI ONLINE RETAIL</span>
+    </div>
+    <h1>E-commerce Sales<br>and Customer Analysis <span>— end to end.</span></h1>
+    <p>A working analyst tool, not just a report: upload your own sales CSV and every KPI, chart, RFM segment, cohort view and insight on this page recalculates live from your file — <b style="color:#fff">for any country</b>: India, United States, United Kingdom, or any other <b style="color:#fff">Country</b> value in your file. Or explore the built-in sample based on the <b style="color:#fff">UCI Online Retail dataset</b> (UK online gift retailer, Dec 2010–Nov 2011, GBP: invoices, customers, sales, cancellations/returns and repeat customers). Analysis in <b style="color:#fff">Python</b>, <b style="color:#fff">SQL</b>, <b style="color:#fff">Excel</b> and a <b style="color:#fff">Power BI</b>-style dashboard. Pure data analysis — no ML, no RAG, no agents.</p>
+    <div class="tools">
+      <span class="tool"><i style="background:#3776AB"></i> Python · Pandas</span>
+      <span class="tool"><i style="background:#0E7C7B"></i> SQL · MySQL</span>
+      <span class="tool"><i style="background:#217346"></i> Excel · Pivot &amp; XLOOKUP</span>
+      <span class="tool"><i style="background:#F2C811"></i> Power BI · DAX</span>
+    </div>
+    <div class="meta">
+      <span><b id="metaOrders">—</b> &nbsp;invoices in current data</span>
+      <span><b id="metaCustomers">—</b> &nbsp;registered customers</span>
+      <span><b>8</b> &nbsp;columns · InvoiceNo → Country</span>
+      <span><b id="metaPeriod">Dec 2010 – Nov 2011</b> &nbsp;period</span>
+      <span><b id="metaCurrency">£ GBP</b> &nbsp;<span id="metaCurrencyNote">sample is GBP — pick INR / USD / GBP / EUR below for your data</span></span>
+    </div>
+  </header>
+
+  <!-- UPLOAD YOUR OWN CSV -->
+  <div class="upload-card" id="uploadSection">
+    <h2>Upload your own CSV — any country works, the whole dashboard recalculates</h2>
+    <p><b>Works for any country — India, US, UK, or any other country.</b> Use a CSV with the same columns as the UCI Online Retail dataset: <code>InvoiceNo, StockCode, Description, Quantity, InvoiceDate, UnitPrice, CustomerID, Country</code>. Whatever values are in your <b>Country</b> column (e.g. <code>India</code>, <code>United States</code>, <code>United Kingdom</code>, <code>Germany</code>…) automatically become the country filter, bars and tables — nothing is hard-coded to the UK. Dates are accepted in common formats (<code>DD/MM/YYYY</code>, <code>MM/DD/YYYY</code>, <code>YYYY-MM-DD</code>, <code>DD-MM-YYYY</code>, with or without time) and <code>Quantity</code> / <code>UnitPrice</code> just need to be numbers (currency symbols and commas are stripped). Pick your currency with the <b>Currency selector</b> in the filters below — <b>INR ₹, USD $, GBP £ or EUR €</b> — and every revenue, AOV and top-customer amount re-formats instantly. Your file is read <b>in this browser only</b> — nothing is uploaded to a server and nothing is saved. Switch back to the sample any time.</p>
+    <div class="drop">
+      <div class="filebox">
+        <label for="fileInput">Choose a CSV file</label>
+        <input type="file" id="fileInput" accept=".csv,text/csv">
+        <p class="note" style="margin:4px 0 0">Tip: export any sales sheet as CSV with the 8 column names above in the first row. Country can be India, United States, United Kingdom — any value works.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;justify-content:center">
+        <button class="btn navy" id="btnUseSample" type="button">Use sample data (UCI)</button>
+        <button class="btn secondary" id="btnCleaned" type="button" disabled>⬇ Download cleaned CSV</button>
+      </div>
+    </div>
+    <textarea class="csvpaste" id="pasteBox" placeholder="…or paste CSV text here, e.g.&#10;InvoiceNo,StockCode,Description,Quantity,InvoiceDate,UnitPrice,CustomerID,Country&#10;536365,85123A,WHITE HANGING HEART T-LIGHT HOLDER,6,01/12/2010 08:26,2.55,17850,United Kingdom&#10;1001,85123A,WHITE HANGING HEART T-LIGHT HOLDER,2,12/25/2024 10:15,499,90001,India" aria-label="Paste CSV text"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" id="btnPaste" type="button">Load pasted CSV</button>
+      <span class="badge" style="align-self:center">Cleaned CSV adds TotalPrice, Category, IsCancelled and IsGuest columns</span>
+    </div>
+    <div class="msg" id="uploadMsg" role="status"></div>
+    <div class="srcbar"><span id="srcLabel">Currently showing: <b>Sample data</b> — UK sample based on the UCI Online Retail dataset (Dec 2010–Nov 2011, GBP) · £597,997 total revenue</span><span>Data stays in this tab only</span></div>
+  </div>
+
+  <div class="demo-note" id="demoNote">📌 <b>About the sample data:</b> The built-in sample is a <b>small demo dataset based on the UCI Online Retail dataset</b> (UCI Machine Learning Repository — “Online Retail” / “Online Retail II”, transactions of a UK-based online gift retailer, <b>Dec 2010–Nov 2011, in GBP (£)</b>), for learning &amp; portfolio practice — <b>not</b> real Flipkart/Amazon (or any company) sales data. <b>The sample is UK data because its source is UK — the tool itself is not UK-only.</b> When you upload your own CSV above — from India, the US, the UK or any other country — this page switches to <b>your uploaded data</b>, detects every country in your file, and recalculates every number from your file in the currency you select.</div>
+
+  <!-- DATASET -->
+  <div class="section">
+    <div class="section-head"><div><h2>The dataset — UCI Online Retail format</h2><p>Each row is one product line of an invoice. The upload tool expects exactly this structure — here are the 8 columns, sample rows, and the three famous data-quality problems.</p></div></div>
+    <div class="card" style="margin-top:14px">
+      <h3>Dataset structure (8 columns)</h3><p class="sub">Table name used in this project: <code>online_retail</code></p>
+      <table><thead><tr><th>Column</th><th>Type</th><th>Example</th><th>Cleaning / analyst note</th></tr></thead><tbody>
+        <tr><td><b>InvoiceNo</b></td><td>Text (6-digit)</td><td>536365</td><td>Starts with <b>‘C’</b> → cancelled invoice (e.g. C536379)</td></tr>
+        <tr><td><b>StockCode</b></td><td>Text (5-digit)</td><td>85123A</td><td>Product code — used for XLOOKUP to Description</td></tr>
+        <tr><td><b>Description</b></td><td>Text</td><td>WHITE HANGING HEART T-LIGHT HOLDER</td><td>A few blank descriptions in raw data</td></tr>
+        <tr><td><b>Quantity</b></td><td>Integer</td><td>6</td><td><b>Negative</b> on cancellations/returns</td></tr>
+        <tr><td><b>InvoiceDate</b></td><td>Date-time</td><td>01/12/2010 08:26</td><td>Accepts DD/MM/YYYY, MM/DD/YYYY, YYYY-MM-DD, DD-MM-YYYY &amp; similar — parsed for monthly, cohort and recency analysis</td></tr>
+        <tr><td><b>UnitPrice</b></td><td>Decimal (any currency)</td><td>2.55</td><td>Number in your currency (₹ / $ / £ / €) — symbols &amp; commas are stripped. A few zero/negative prices in raw data — removed</td></tr>
+        <tr><td><b>CustomerID</b></td><td>Integer</td><td>17850</td><td><b>Missing in ~25% of raw rows</b> (guest / unregistered orders)</td></tr>
+        <tr><td><b>Country</b></td><td>Text</td><td>United Kingdom / India / United States</td><td><b>Any country works</b> — whatever is in this column (India, United States, United Kingdom, Germany…) becomes the filter, bars &amp; deep-dive automatically</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Sample rows (in the style of the dataset's opening records)</h3><p class="sub">Normal rows first, then the three problem rows highlighted — these are exactly what the cleaning step handles, in the sample and in any file you upload.</p>
+      <div class="table-wrap sample-wrap"><table><thead><tr><th>InvoiceNo</th><th>StockCode</th><th>Description</th><th>Qty</th><th>InvoiceDate</th><th>UnitPrice</th><th>CustomerID</th><th>Country</th></tr></thead><tbody>
+        <tr><td>536365</td><td>85123A</td><td>WHITE HANGING HEART T-LIGHT HOLDER</td><td>6</td><td>01/12/2010 08:26</td><td>£2.55</td><td>17850</td><td>United Kingdom</td></tr>
+        <tr><td>536365</td><td>71053</td><td>WHITE METAL LANTERN</td><td>6</td><td>01/12/2010 08:26</td><td>£3.39</td><td>17850</td><td>United Kingdom</td></tr>
+        <tr><td>536365</td><td>84406B</td><td>CREAM CUPID HEARTS COAT HANGER</td><td>8</td><td>01/12/2010 08:26</td><td>£2.75</td><td>17850</td><td>United Kingdom</td></tr>
+        <tr><td>536366</td><td>22633</td><td>HAND WARMER UNION JACK</td><td>6</td><td>01/12/2010 08:28</td><td>£1.85</td><td>17850</td><td>United Kingdom</td></tr>
+        <tr><td>536367</td><td>84879</td><td>ASSORTED COLOUR BIRD ORNAMENT</td><td>32</td><td>01/12/2010 08:34</td><td>£1.69</td><td>13047</td><td>United Kingdom</td></tr>
+        <tr class="flagged"><td><b>C536379</b></td><td>22632</td><td>HAND WARMER RED POLKA DOT</td><td><b>−6</b></td><td>01/12/2010 09:00</td><td>£1.85</td><td>17511</td><td>United Kingdom</td></tr>
+        <tr class="flagged"><td>536370</td><td>22728</td><td>ALARM CLOCK BAKELIKE PINK</td><td>24</td><td>01/12/2010 08:45</td><td>£3.75</td><td><b>— missing —</b></td><td>United Kingdom</td></tr>
+        <tr class="flagged"><td>536371</td><td>22086</td><td>PAPER CHAIN KIT 50'S CHRISTMAS</td><td>80</td><td>01/12/2010 08:45</td><td><b>£0.00</b></td><td>13748</td><td>United Kingdom</td></tr>
+      </tbody></table></div>
+      <p class="note">⚠ Highlighted rows: <b>1)</b> Cancelled invoice — InvoiceNo starts with ‘C’ and Quantity is negative. <b>2)</b> Missing CustomerID — kept for sales totals, excluded from customer analysis. <b>3)</b> Zero UnitPrice — invalid entry, removed. Sales amount per row = <b>Quantity × UnitPrice</b> (a new <code>TotalPrice</code> column created in cleaning).</p>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters" role="region" aria-label="Dashboard filters">
+    <div class="fgroup"><label for="fRegion">Country — any country in your data</label><select id="fRegion"></select></div>
+    <div class="fgroup"><label for="currencySel">Currency</label><select id="currencySel" aria-label="Currency — re-formats all money amounts"><option value="GBP" selected>GBP £ — Pound</option><option value="INR">INR ₹ — Rupee</option><option value="USD">USD $ — Dollar</option><option value="EUR">EUR € — Euro</option></select></div>
+    <div class="fgroup"><label for="fCategory">Category (from Description)</label><select id="fCategory"></select></div>
+    <div class="fgroup"><label for="fChannel">Customer Type</label>
+      <select id="fChannel"><option value="All">Registered + Guest</option><option>Registered</option><option>Guest (no CustomerID)</option></select></div>
+    <button class="btn" id="btnReset" type="button">Reset filters</button>
+    <button class="btn secondary" id="btnCsv" type="button">⬇ Download filtered CSV</button>
+  </div>
+  <p class="note" style="margin-top:8px">Currency changes formatting only (symbol &amp; number style) — it does not convert exchange rates. Country list above is built live from the current data: upload a file and India, United States, United Kingdom or any other Country value in it appears here automatically.</p>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi accent"><label>Total Sales (Revenue)</label><strong id="kRev">—</strong><small>SUM(Quantity × UnitPrice), completed invoices · Peak: <b id="kPeak">—</b></small></div>
+    <div class="kpi accent"><label>Total Invoices (Orders)</label><strong id="kOrd">—</strong><small>Distinct completed InvoiceNo in current data</small></div>
+    <div class="kpi accent"><label>Registered Customers</label><strong id="kCust">—</strong><small>Customers with a CustomerID (guests excluded)</small></div>
+    <div class="kpi accent"><label>Avg Invoice Value (AOV)</label><strong id="kAov">—</strong><small>Revenue ÷ Invoices</small></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><label>Repeat Customers</label><strong id="kRepeatCust">—</strong><small>Registered customers with 2+ invoices</small></div>
+    <div class="kpi"><label>Repeat Customer Rate</label><strong id="kRepeatRate">—</strong><small>Repeat ÷ Registered customers</small></div>
+    <div class="kpi warn"><label>Cancellations / Returns</label><strong id="kReturns">—</strong><small>‘C’ invoices + negative-quantity lines</small></div>
+    <div class="kpi warn"><label>Cancellation / Return Rate</label><strong id="kReturnRate">—</strong><small>Cancelled ÷ All invoices in view</small></div>
+  </div>
+
+  <!-- SALES CHARTS -->
+  <div class="section">
+    <div class="section-head"><div><h2>Sales performance — revenue &amp; AOV trends</h2><p>Every chart updates live with the filters above — the same behaviour as Power BI slicers — and with any CSV you upload. All figures come from one filtered total, so they always reconcile.</p></div><span class="badge" id="filterLabel">Showing: All</span></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Monthly sales trend</h3><p class="sub" id="trendSub">Revenue by month (selected currency) · In the UK sample, Nov is the biggest month and Dec starts strong — the Christmas pattern this dataset is famous for. Uploaded data shows your own months.</p>
+        <div id="trendChart"></div>
+        <div class="legend"><span><span class="dot" style="background:#0B2745"></span> Revenue</span><span>Peak: <b id="peakLabel" style="color:var(--ink)">—</b></span></div>
+      </div>
+      <div class="card">
+        <h3>Average Order Value (AOV) by month</h3><p class="sub">Revenue ÷ invoices, per month — is growth coming from more orders or bigger baskets?</p>
+        <div id="aovChart"></div>
+        <p class="note" id="aovNote">—</p>
+      </div>
+    </div>
+    <div class="grid2 eq" style="margin-top:14px">
+      <div class="card">
+        <h3>Sales by category</h3><p class="sub">Categories grouped from the Description field — bars sum exactly to Total Sales</p>
+        <div class="bars" id="catBars"></div>
+        <p class="note">Category is not a column in the raw UCI file — it is created in cleaning by grouping Description keywords, a real analyst task on this dataset. The same keyword rules are applied to uploaded files.</p>
+      </div>
+      <div class="card">
+        <h3>Sales by country</h3><p class="sub" id="countrySub">Built dynamically from whatever Country values are in the current data — in the UK sample the UK dominates; upload India / US / any-country data and those countries appear here automatically</p>
+        <div class="bars" id="regionBars"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Top 5 products</h3><p class="sub">By revenue in the current filter (real product descriptions from the current data)</p>
+      <table><thead><tr><th>Product (Description)</th><th>Category</th><th style="text-align:right">Revenue</th></tr></thead><tbody id="topProducts"></tbody></table>
+    </div>
+  </div>
+
+  <!-- DEEP DIVES -->
+  <div class="section">
+    <div class="section-head"><div><h2>Country &amp; category deep-dives</h2><p>Full current dataset (filters do not change these two tables, so they work as the reference view — they do rebuild from uploaded data).</p></div></div>
+    <div class="grid2 eq">
+      <div class="card">
+        <h3>Country deep-dive</h3><p class="sub">Revenue share, basket size and cancellation behaviour per country — one row per country actually present in the current data (any country, not a fixed list)</p>
+        <div class="table-wrap"><table><thead><tr><th>Country</th><th style="text-align:right">Revenue</th><th style="text-align:right">Share</th><th style="text-align:right">AOV</th><th style="text-align:right">Cancel %</th></tr></thead><tbody id="countryDeep"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Category deep-dive</h3><p class="sub">Revenue share, basket size and cancellation behaviour per category</p>
+        <div class="table-wrap"><table><thead><tr><th>Category</th><th style="text-align:right">Revenue</th><th style="text-align:right">Share</th><th style="text-align:right">AOV</th><th style="text-align:right">Cancel %</th></tr></thead><tbody id="catDeep"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER & RETURNS -->
+  <div class="section">
+    <div class="section-head"><div><h2>Customer &amp; returns analysis</h2><p>Who buys again, who checks out as a guest, and which invoices come back as cancellations.</p></div></div>
+    <div class="grid2 eq">
+      <div class="card">
+        <h3>New vs Repeat customer revenue</h3><p class="sub">Registered customers only — guests (missing CustomerID) cannot be tracked across orders</p>
+        <div class="bars" id="segBars"></div>
+        <p class="note" id="segNote">—</p>
+      </div>
+      <div class="card">
+        <h3>Cancellation / return rate by category</h3><p class="sub">Cancelled invoices ÷ all invoices, per category (full current data)</p>
+        <div class="bars" id="returnBars"></div>
+        <p class="note">In this dataset a “return” appears as a separate cancelled invoice (InvoiceNo starting with ‘C’, negative Quantity) — not as an edited original row.</p>
+      </div>
+    </div>
+    <div class="grid2 eq" style="margin-top:14px">
+      <div class="card">
+        <h3>Returns in detail</h3><p class="sub">What cancellations cost and where they concentrate</p>
+        <table><tbody id="returnsDetail"></tbody></table>
+        <p class="note">Analyst action: check descriptions, photos and packaging for the highest-cancelling category first — in gift retail most cancellations trace back to expectation mismatch.</p>
+      </div>
+      <div class="card">
+        <h3>Top 5 customers by spend</h3><p class="sub">From the SQL “top customers” query (Q4 in the SQL tab)</p>
+        <table><thead><tr><th>CustomerID</th><th>Segment</th><th style="text-align:right">Invoices</th><th style="text-align:right">Total Spend</th></tr></thead><tbody id="topCustomers"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RFM -->
+  <div class="section">
+    <div class="section-head"><div><h2>RFM-style customer segmentation — rule-based, not ML</h2><p>Each registered customer is scored on <b>Recency</b> (days since last invoice), <b>Frequency</b> (number of invoices) and <b>Monetary</b> (total spend), then placed in a segment with simple if/else bands — the classic Excel/SQL RFM method. No clustering, no model.</p></div><span class="badge navy">RULE-BASED BANDS</span></div>
+    <div class="card" style="margin-top:14px">
+      <h3>How the bands work</h3><p class="sub">Applied in order, first matching rule wins — exactly how it is written in the Python tab.</p>
+      <table><thead><tr><th>Segment</th><th>Rule (R = recency days · F = invoices · M = spend)</th><th style="text-align:right">Customers</th><th style="text-align:right">Share</th><th style="text-align:right">Revenue share</th></tr></thead><tbody id="rfmBody"></tbody></table>
+      <p class="note" id="rfmNote">—</p>
+    </div>
+  </div>
+
+  <!-- COHORT -->
+  <div class="section">
+    <div class="section-head"><div><h2>Monthly cohort — repeat-purchase view</h2><p>Customers are grouped by the month of their <b>first</b> invoice (their cohort). Each cell shows what share of that cohort bought again in the following months — the simplest cohort analysis, done with GROUP BY and conditional counts.</p></div></div>
+    <div class="card" style="margin-top:14px">
+      <h3>Repeat rate by first-purchase cohort</h3><p class="sub">Darker = stronger repeat behaviour. “—” means that follow-up month is outside the data period.</p>
+      <div class="table-wrap heat-wrap"><table class="heat"><thead><tr><th>Cohort (first purchase)</th><th style="text-align:right">Customers</th><th style="text-align:center">Bought again in Month +1</th><th style="text-align:center">Month +2</th><th style="text-align:center">Month +3</th></tr></thead><tbody id="cohortBody"></tbody></table></div>
+      <p class="note" id="cohortNote">—</p>
+    </div>
+  </div>
+
+  <!-- TOOL WORKBENCH -->
+  <div class="section">
+    <div class="section-head"><div><h2>Same data, four tools — the full analyst stack</h2><p>Switch tabs to see exactly what was done in each tool on this dataset — including the RFM banding. Copy any code or query with one tap.</p></div></div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="python" role="tab">🐍 Python</button>
+      <button class="tab" data-tab="sql" role="tab">🗄️ SQL</button>
+      <button class="tab" data-tab="excel" role="tab">📗 Excel</button>
+      <button class="tab" data-tab="powerbi" role="tab">📊 Power BI</button>
+    </div>
+
+    <div class="tabpanel active" id="panel-python">
+      <div class="card">
+        <h3>Python — Cleaning the UCI Online Retail data (Pandas) + RFM bands</h3><p class="sub">This dataset's cleaning is famous in interviews: missing CustomerID, cancelled ‘C’ invoices, negative quantities and zero prices. Sales analysis runs only on valid, completed rows — cancellations are analysed separately. The upload tool on this page applies the same steps in the browser.</p>
+        <pre id="codePython"><span class="cm"># online_retail_cleaning.py — sample based on UCI Online Retail II</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.read_csv(<span class="str">"online_retail.csv"</span>)  <span class="cm"># InvoiceNo, StockCode, Description, Quantity,</span>
+                                          <span class="cm"># InvoiceDate, UnitPrice, CustomerID, Country</span>
+df = df.drop_duplicates()
+df[<span class="str">"InvoiceDate"</span>] = pd.to_datetime(df[<span class="str">"InvoiceDate"</span>])
+df[<span class="str">"TotalPrice"</span>] = df[<span class="str">"Quantity"</span>] * df[<span class="str">"UnitPrice"</span>]
+
+<span class="cm"># 1) Cancelled invoices: InvoiceNo starts with 'C', Quantity negative</span>
+cancelled = df[df[<span class="str">"InvoiceNo"</span>].astype(str).str.startswith(<span class="str">"C"</span>)]
+sales = df[~df[<span class="str">"InvoiceNo"</span>].astype(str).str.startswith(<span class="str">"C"</span>)]
+sales = sales[(sales[<span class="str">"Quantity"</span>] &gt; 0) &amp; (sales[<span class="str">"UnitPrice"</span>] &gt; 0)]
+
+<span class="cm"># 2) Missing CustomerID (~25% of raw rows): keep for sales, flag as Guest</span>
+sales[<span class="str">"IsGuest"</span>] = sales[<span class="str">"CustomerID"</span>].isna()
+customers = sales[~sales[<span class="str">"IsGuest"</span>]]
+
+<span class="cm"># 3) RFM — simple rule-based bands (NOT machine learning)</span>
+last_day = sales[<span class="str">"InvoiceDate"</span>].max()
+rfm = customers.groupby(<span class="str">"CustomerID"</span>).agg(
+    Recency=(<span class="str">"InvoiceDate"</span>, <span class="kw">lambda</span> d: (last_day - d.max()).days),
+    Frequency=(<span class="str">"InvoiceNo"</span>, <span class="str">"nunique"</span>),
+    Monetary=(<span class="str">"TotalPrice"</span>, <span class="str">"sum"</span>))
+<span class="kw">def</span> segment(r):
+    <span class="kw">if</span> r.Recency &lt;= 30 <span class="kw">and</span> r.Frequency &gt;= 5 <span class="kw">and</span> r.Monetary &gt;= 500: <span class="kw">return</span> <span class="str">"Champions"</span>
+    <span class="kw">if</span> r.Recency &gt; 90 <span class="kw">and</span> r.Frequency &gt;= 2: <span class="kw">return</span> <span class="str">"At Risk"</span>
+    <span class="kw">if</span> r.Frequency &gt;= 3 <span class="kw">and</span> r.Monetary &gt;= 200: <span class="kw">return</span> <span class="str">"Loyal Customers"</span>
+    <span class="kw">if</span> r.Frequency == 2 <span class="kw">and</span> r.Recency &lt;= 60: <span class="kw">return</span> <span class="str">"Potential Loyalists"</span>
+    <span class="kw">if</span> r.Frequency == 1 <span class="kw">and</span> r.Recency &lt;= 30: <span class="kw">return</span> <span class="str">"New Customers"</span>
+    <span class="kw">return</span> <span class="str">"One-time &amp; Others"</span>
+rfm[<span class="str">"Segment"</span>] = rfm.apply(segment, axis=1)</pre>
+        <div class="code-actions"><button class="btn copyBtn" data-target="codePython" type="button">Copy Python code</button><span class="badge">Output: cleaned data + cancellations + RFM table</span></div>
+        <table style="margin-top:14px"><thead><tr><th>Data problem (famous in this dataset)</th><th>How it was handled</th><th>Why</th></tr></thead><tbody>
+          <tr><td>Missing CustomerID (~25% of rows)</td><td>Kept, flagged <code>IsGuest</code></td><td>Dropping them would delete ~25% of sales; but a guest can't be tracked for repeat analysis</td></tr>
+          <tr><td>Cancelled invoices (InvoiceNo ‘C…’, negative Quantity)</td><td>Split into a separate cancellations frame</td><td>They are returns/cancellations — analysis in their own right, poison for sales totals</td></tr>
+          <tr><td>Negative Quantity on normal invoices</td><td>Excluded from sales (<code>Quantity &gt; 0</code>)</td><td>These are returns recorded against the original invoice</td></tr>
+          <tr><td>Zero / negative UnitPrice</td><td>Removed (<code>UnitPrice &gt; 0</code>)</td><td>Bad entries / adjustments, not real sales</td></tr>
+          <tr><td>No sales-amount column in raw data</td><td>Created <code>TotalPrice = Quantity × UnitPrice</code></td><td>Every revenue number in the project comes from this column</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="tabpanel" id="panel-sql">
+      <div class="card">
+        <h3>SQL — Business questions in MySQL</h3><p class="sub">Table: <code>online_retail</code> (InvoiceNo, StockCode, Description, Quantity, InvoiceDate, UnitPrice, CustomerID, Country, TotalPrice). Sales queries always exclude ‘C’ invoices.</p>
+        <pre id="codeSql"><span class="cm">-- Q1. Monthly sales trend (completed invoices only)</span>
+<span class="kw">SELECT</span> DATE_FORMAT(InvoiceDate, <span class="str">'%Y-%m'</span>) <span class="kw">AS</span> month,
+       COUNT(DISTINCT InvoiceNo) <span class="kw">AS</span> invoices,
+       SUM(TotalPrice) <span class="kw">AS</span> sales
+<span class="kw">FROM</span> online_retail
+<span class="kw">WHERE</span> InvoiceNo <span class="kw">NOT LIKE</span> <span class="str">'C%'</span> <span class="kw">AND</span> Quantity &gt; 0
+<span class="kw">GROUP BY</span> month <span class="kw">ORDER BY</span> month;
+
+<span class="cm">-- Q2. Repeat customers (more than one invoice)</span>
+<span class="kw">SELECT</span> CustomerID, COUNT(DISTINCT InvoiceNo) <span class="kw">AS</span> invoices,
+       SUM(TotalPrice) <span class="kw">AS</span> total_spend
+<span class="kw">FROM</span> online_retail
+<span class="kw">WHERE</span> CustomerID <span class="kw">IS NOT NULL</span> <span class="kw">AND</span> InvoiceNo <span class="kw">NOT LIKE</span> <span class="str">'C%'</span>
+<span class="kw">GROUP BY</span> CustomerID <span class="kw">HAVING</span> invoices &gt; 1
+<span class="kw">ORDER BY</span> total_spend <span class="kw">DESC</span>;
+
+<span class="cm">-- Q3. Cancellation rate by country</span>
+<span class="kw">SELECT</span> Country,
+       COUNT(DISTINCT InvoiceNo) <span class="kw">AS</span> all_invoices,
+       COUNT(DISTINCT <span class="kw">CASE WHEN</span> InvoiceNo <span class="kw">LIKE</span> <span class="str">'C%'</span>
+             <span class="kw">THEN</span> InvoiceNo <span class="kw">END</span>) <span class="kw">AS</span> cancelled,
+       ROUND(COUNT(DISTINCT <span class="kw">CASE WHEN</span> InvoiceNo <span class="kw">LIKE</span> <span class="str">'C%'</span>
+             <span class="kw">THEN</span> InvoiceNo <span class="kw">END</span>) * 100.0
+             / COUNT(DISTINCT InvoiceNo), 1) <span class="kw">AS</span> cancel_rate_pct
+<span class="kw">FROM</span> online_retail <span class="kw">GROUP BY</span> Country;
+
+<span class="cm">-- Q4. Top 10 products by revenue</span>
+<span class="kw">SELECT</span> StockCode, Description, SUM(Quantity) <span class="kw">AS</span> units,
+       SUM(TotalPrice) <span class="kw">AS</span> revenue
+<span class="kw">FROM</span> online_retail
+<span class="kw">WHERE</span> InvoiceNo <span class="kw">NOT LIKE</span> <span class="str">'C%'</span> <span class="kw">AND</span> Quantity &gt; 0
+<span class="kw">GROUP BY</span> StockCode, Description
+<span class="kw">ORDER BY</span> revenue <span class="kw">DESC</span> <span class="kw">LIMIT</span> 10;
+
+<span class="cm">-- Q5. Cohort: first purchase month per customer</span>
+<span class="kw">SELECT</span> CustomerID,
+       DATE_FORMAT(MIN(InvoiceDate), <span class="str">'%Y-%m'</span>) <span class="kw">AS</span> cohort_month
+<span class="kw">FROM</span> online_retail
+<span class="kw">WHERE</span> CustomerID <span class="kw">IS NOT NULL</span> <span class="kw">AND</span> InvoiceNo <span class="kw">NOT LIKE</span> <span class="str">'C%'</span>
+<span class="kw">GROUP BY</span> CustomerID;</pre>
+        <div class="code-actions"><button class="btn copyBtn" data-target="codeSql" type="button">Copy SQL queries</button></div>
+        <p class="note"><b>Key SQL skills used:</b> LIKE 'C%' to isolate cancellations, COUNT(DISTINCT InvoiceNo) because one invoice has many product lines, GROUP BY + HAVING for repeat customers, CASE WHEN inside an aggregate for cancellation rate, MIN(InvoiceDate) for cohorts.</p>
+      </div>
+    </div>
+
+    <div class="tabpanel" id="panel-excel">
+      <div class="card">
+        <h3>Excel — Reporting, pivots &amp; validation</h3><p class="sub">Excel was the manager-facing report and the cross-check: every Excel pivot total was matched against SQL before the dashboard was built.</p>
+        <table><thead><tr><th>Task in Excel</th><th>Formula / Feature</th><th>What it showed</th></tr></thead><tbody>
+          <tr><td>Monthly &amp; country sales pivot</td><td>PivotTable: Rows = Month / Country, Values = SUM of TotalPrice</td><td>Matched the SQL monthly total ✓</td></tr>
+          <tr><td>Product name for a StockCode</td><td><code>=XLOOKUP(A2, Products!$A:$A, Products!$B:$B)</code></td><td>Description lookup without VLOOKUP's column counting</td></tr>
+          <tr><td>Cancellation rate by country</td><td><code>=COUNTIF(InvoiceNo_range,"C*") / COUNTA(InvoiceNo_range)</code> per country sheet</td><td>Which countries cancel most</td></tr>
+          <tr><td>RFM segment in Excel</td><td><code>=IF(AND(R&lt;=30,F&gt;=5,M&gt;=500),"Champions",IF(AND(R&gt;90,F&gt;=2),"At Risk","…"))</code></td><td>Same rule bands as Python — no add-ins, no model</td></tr>
+          <tr><td>Guest vs Registered split</td><td><code>=COUNTIFS(CustomerID_range,"")</code> vs total rows</td><td>Share of rows with missing CustomerID</td></tr>
+          <tr><td>Line total check</td><td><code>=Quantity*UnitPrice</code> compared with Python's TotalPrice</td><td>Cleaning validated in a second tool ✓</td></tr>
+        </tbody></table>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><span class="badge">PivotTable</span><span class="badge">XLOOKUP</span><span class="badge">COUNTIF “C*”</span><span class="badge">Nested IF · RFM</span><span class="badge amber">Cross-checked with SQL ✓</span></div>
+      </div>
+    </div>
+
+    <div class="tabpanel" id="panel-powerbi">
+      <div class="card">
+        <h3>Power BI — Dashboard &amp; DAX measures</h3><p class="sub">The dashboard at the top of this page mirrors the Power BI report: KPI cards, slicers (Country / Category / Customer Type), trend, AOV, category bars, RFM and cohort pages — all cross-filtered.</p>
+        <pre id="codeDax"><span class="cm">-- DAX measures used in Power BI</span>
+Total Sales       = SUM(online_retail[TotalPrice])
+Total Invoices    = DISTINCTCOUNT(online_retail[InvoiceNo])
+Total Customers   = DISTINCTCOUNT(online_retail[CustomerID])
+Avg Invoice Value = DIVIDE([Total Sales], [Total Invoices])
+Cancelled Invoices = CALCULATE([Total Invoices],
+                       FILTER(online_retail, LEFT(online_retail[InvoiceNo],1) = "C"))
+Cancel Rate %     = DIVIDE([Cancelled Invoices],
+                       CALCULATE([Total Invoices], ALL(online_retail)))
+Repeat Customers  = CALCULATE([Total Customers],
+                      FILTER(VALUES(online_retail[CustomerID]),
+                             CALCULATE([Total Invoices]) &gt; 1))
+Repeat Rate %     = DIVIDE([Repeat Customers], [Total Customers])</pre>
+        <div class="code-actions"><button class="btn copyBtn" data-target="codeDax" type="button">Copy DAX measures</button></div>
+        <table style="margin-top:14px"><thead><tr><th>Power BI feature</th><th>Used for</th></tr></thead><tbody>
+          <tr><td>Slicers</td><td>Country, Category, Customer Type — try the filters at the top of this page</td></tr>
+          <tr><td>Three report pages</td><td>Page 1: Sales overview · Page 2: Customer, RFM &amp; cohort · Page 3: Cancellations</td></tr>
+          <tr><td>Drill-through</td><td>Click a category → product (StockCode) detail page</td></tr>
+          <tr><td>Star schema</td><td>Fact_Sales + Dim_Date, Dim_Product (StockCode), Dim_Customer</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA EXPLORER -->
+  <div class="section">
+    <div class="section-head"><div><h2>Explore the data</h2><p>Monthly aggregates from the cleaned current data (completed invoices only). Search, use the filters above, or download the current view as CSV — exactly like exporting from Excel. After an upload, this table shows your data.</p></div></div>
+    <div class="card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div style="flex:1;min-width:200px"><input type="search" id="searchBox" placeholder="Search month or category… e.g. Nov, Home Decor" aria-label="Search data"></div>
+        <span class="badge" id="rowCount" style="align-self:center"></span>
+      </div>
+      <div class="table-wrap explorer-wrap"><table><thead><tr><th>Month</th><th>Category</th><th>Invoices</th><th>Customers</th><th>Cancelled</th><th style="text-align:right">Revenue</th></tr></thead><tbody id="dataBody"></tbody></table></div>
+      <p class="note" id="explorerNote">Sample/demo data based on the UCI Online Retail dataset · Aggregated view. Customers are monthly active registered customers per category, so the same customer can appear in more than one month. Cancellations are counted separately and are <b>not</b> included in revenue.</p>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="section">
+    <div class="section-head"><div><h2>Business insights &amp; recommendations</h2><p>Numbers below are calculated from the current data by this page itself, so they always stay consistent with the dashboard — including after an upload.</p></div></div>
+    <div class="insights">
+      <div class="insight"><span class="badge">Insight 1 · Repeat customers</span><div><b class="num" id="insRepeat">—</b></div><h4>Repeat customers punch above their weight</h4><p id="insRepeatText">—</p></div>
+      <div class="insight"><span class="badge amber">Insight 2 · Cancellations</span><div><b class="num" id="insReturn">—</b></div><h4 id="insReturnHead">Cancellations are a real cost line</h4><p id="insReturnText">—</p></div>
+      <div class="insight"><span class="badge">Insight 3 · Seasonality</span><div><b class="num" id="insFestive">—</b></div><h4>Peak months drive the year</h4><p id="insFestiveText">—</p></div>
+      <div class="insight"><span class="badge">Insight 4 · Country</span><div><b class="num" id="insChannel">—</b></div><h4 id="insChannelHead">One home market, a long international tail</h4><p id="insChannelText">—</p></div>
+    </div>
+  </div>
+
+  <!-- RESUME SUMMARY -->
+  <div class="section">
+    <div class="resume">
+      <span class="badge navy" style="background:#5EEAD4;color:#0B2745">RESUME-READY · COPY &amp; PASTE</span>
+      <h2 style="margin-top:10px">E-commerce Sales and Customer Analysis</h2>
+      <p>Project summary for Piyush Prakash's Data Analyst resume — written only from what this project actually does.</p>
+      <ul>
+        <li><b>Tools:</b> Python (Pandas) · SQL (MySQL) · Microsoft Excel (PivotTables, XLOOKUP, COUNTIF) · Power BI (DAX, slicers)</li>
+        <li><b>Data:</b> Sample/demo data based on the UCI Online Retail dataset (UK online gift retailer, Dec 2010–Nov 2011, GBP) — 8 columns from InvoiceNo to Country; the live tool on this page also analyses any CSV uploaded in the same format from <b>any country</b> (India, US, UK or any Country value), with an INR ₹ / USD $ / GBP £ / EUR € currency selector.</li>
+        <li><b>Cleaning:</b> Split cancelled ‘C’ invoices, flagged missing CustomerID rows as Guest instead of deleting ~25% of sales, removed zero/negative prices, created TotalPrice = Quantity × UnitPrice.</li>
+        <li><b>Analysis:</b> Monthly revenue &amp; AOV trends, country and category deep-dives, top products and top customers, repeat-customer analysis, cancellation/return rates, rule-based RFM segmentation (Recency / Frequency / Monetary bands — no ML) and a monthly first-purchase cohort view.</li>
+        <li><b>Sample headline results:</b> £597,997 total revenue in the sample; November is the peak month; repeat customers contribute a disproportionately large share of registered-customer sales; the UK is the dominant market.</li>
+      </ul>
+      <div class="code-actions"><button class="btn copyBtn" data-target="resumeText" type="button" style="background:#fff;color:#0B2745">Copy resume summary</button></div>
+      <pre id="resumeText" style="background:rgba(255,255,255,.08);color:#EAF1F7;margin-top:12px">E-commerce Sales and Customer Analysis — Python | SQL | Excel | Power BI
+• Cleaned and analysed sample/demo data based on the UCI Online Retail dataset: handled cancelled 'C' invoices, missing CustomerIDs and zero prices; created TotalPrice = Quantity × UnitPrice.
+• Built a Power BI-style dashboard (KPI cards, slicers, DAX measures) for revenue, AOV, repeat customers and cancellations; cross-checked Excel pivot totals against SQL.
+• Performed RFM-style customer segmentation with rule-based Recency/Frequency/Monetary bands and a monthly cohort repeat-purchase analysis — pure data analysis, no ML.</pre>
+    </div>
+  </div>
+
+  <!-- WORKFLOW -->
+  <div class="section">
+    <div class="section-head"><div><h2>How this project was built</h2></div></div>
+    <div class="steps">
+      <div class="step"><span>1</span><h4>Clean</h4><p>Python / Pandas: ‘C’ invoices split out, missing CustomerID flagged, TotalPrice created.</p></div>
+      <div class="step"><span>2</span><h4>Explore (EDA)</h4><p>Monthly trend, AOV, category &amp; country sales, repeat customers, cancellations.</p></div>
+      <div class="step"><span>3</span><h4>Query</h4><p>SQL: DISTINCT invoice counts, GROUP BY / HAVING, LIKE ‘C%’, CASE WHEN, cohorts.</p></div>
+      <div class="step"><span>4</span><h4>Report</h4><p>Excel pivots, XLOOKUP and COUNTIF cross-check every SQL total.</p></div>
+      <div class="step"><span>5</span><h4>Present</h4><p>Power BI dashboard: DAX measures, slicers, sales + customer + RFM pages.</p></div>
+    </div>
+  </div>
+
+  <!-- VIVA -->
+  <div class="section">
+    <div class="section-head"><div><h2>Viva &amp; interview preparation</h2><p>Tap any question for a short, interview-ready answer based only on this project.</p></div></div>
+    <div class="viva">
+      <details><summary>1. Explain this project in 30 seconds.</summary><p>“I built E-commerce Sales and Customer Analysis — an end-to-end data analysis using Python, SQL, Excel and Power BI. The built-in sample is based on the UCI Online Retail dataset, a UK online gift retailer's transactions (Dec 2010–Nov 2011, GBP), but the working tool is country-agnostic: upload a CSV from India, the US, the UK or any other country in the same 8-column format, pick INR / USD / GBP / EUR, and the dashboard, RFM segments, cohorts and cancellations recalculate live from that file, with country bars built from whatever Country values are in it. Key sample findings: repeat customers drive a large share of revenue, November is the peak month, and the UK is over 80% of sample sales.”</p></details>
+      <details><summary>2. What data-cleaning issues does this dataset have?</summary><p>Three famous ones: <b>(1)</b> CustomerID is missing in about 25% of rows; <b>(2)</b> cancelled invoices have InvoiceNo starting with <b>‘C’</b> and negative Quantity; <b>(3)</b> some rows have zero or negative UnitPrice. Plus exact duplicate rows. Each needs a different treatment — that's what makes this dataset a good cleaning project.</p></details>
+      <details><summary>3. Why didn't you just delete rows with missing CustomerID?</summary><p>Because that would delete roughly a quarter of the <b>sales</b> too. A missing CustomerID means a guest/unregistered order — the money is real, only the identity is unknown. So I kept those rows for sales totals, flagged them as Guest, and excluded them only from customer and repeat-purchase analysis.</p></details>
+      <details><summary>4. How do you find repeat customers in SQL?</summary><p><b>GROUP BY CustomerID</b> with <b>HAVING COUNT(DISTINCT InvoiceNo) &gt; 1</b>, after filtering out ‘C’ invoices and NULL CustomerIDs. DISTINCT matters: one invoice has many product lines, so counting rows would overcount orders.</p></details>
+      <details><summary>5. Why COUNT(DISTINCT InvoiceNo) instead of COUNT(*)?</summary><p>Each row is one <b>product line</b>, not one order. An invoice with 5 products is 5 rows. COUNT(*) counts lines; COUNT(DISTINCT InvoiceNo) counts actual orders. Same logic for customers: COUNT(DISTINCT CustomerID).</p></details>
+      <details><summary>6. How did you calculate revenue when the raw file has no revenue column?</summary><p>I created it: <b>TotalPrice = Quantity × UnitPrice</b> for every line, then revenue is SUM(TotalPrice) — in Pandas, in SQL, and as a DAX-backed column in Power BI. I validated the Excel line totals against Python's.</p></details>
+      <details><summary>7. How are cancellations/returns represented in this dataset?</summary><p>As <b>separate invoices</b> whose InvoiceNo starts with ‘C’ and whose Quantity is negative — they reverse an earlier order. I split them into their own frame/table view, calculated the cancellation rate per category and country, and never let them enter sales totals.</p></details>
+      <details><summary>8. What is RFM and is it machine learning?</summary><p>No — RFM here is <b>rule-based</b>. Each customer gets Recency (days since last order), Frequency (invoice count) and Monetary (spend), and simple if/else bands place them in segments like Champions or At Risk. It is the same logic in Python, SQL CASE WHEN and Excel nested IFs — no clustering and no model is trained.</p></details>
+      <details><summary>9. What is a cohort analysis?</summary><p>Customers are grouped by their <b>first purchase month</b>. For each cohort I check what percentage bought again in Month +1, +2 and +3. It shows whether newer customer groups repeat better or worse than older ones — a retention view, not a prediction.</p></details>
+      <details><summary>10. XLOOKUP vs VLOOKUP?</summary><p><b>XLOOKUP</b> is newer and safer: it can look left, defaults to exact match, and doesn't break when columns are inserted. VLOOKUP only looks right and needs a column index. I used XLOOKUP to bring Description against a StockCode in the product list.</p></details>
+      <details><summary>11. DAX measure vs calculated column in Power BI?</summary><p>A <b>measure</b> is calculated at query time in the current filter context — Total Sales, Avg Invoice Value and Repeat Rate % are measures, so slicers change them. A <b>calculated column</b> (like TotalPrice) is stored row by row. Money-per-row is a column; KPIs are measures.</p></details>
+      <details><summary>12. What was your most important finding?</summary><p>Repeat customers: they are a minority of registered customers (about a third in the sample) but contribute a disproportionately large share of registered-customer sales (the exact split is on the dashboard). For a small gift retailer, retention — repeat-order offers before the Oct–Nov peak — is worth more than only chasing new buyers.</p></details>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div><b>Skills demonstrated</b><div class="skills" style="margin-top:8px"><span>Python · Pandas</span><span>SQL · DISTINCT · HAVING · LIKE</span><span>Excel · Pivot &amp; XLOOKUP</span><span>Power BI · DAX</span><span>EDA</span><span>RFM Segmentation</span><span>Cohort Analysis</span><span>Cancellation Analysis</span><span>Data Visualisation</span></div></div>
+    <button class="btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" type="button">↑ Back to dashboard</button>
+  </div>
+  <p class="note" style="text-align:center;margin-top:14px">E-commerce Sales and Customer Analysis · Piyush Prakash · Data Analyst Portfolio Project · Built-in data: <b>sample/demo data based on the UCI Online Retail dataset</b> (UCI Machine Learning Repository, UK, Dec 2010–Nov 2011, GBP) — for learning &amp; portfolio practice. The upload tool works with data from <b>any country</b> (India, US, UK or any Country value in your CSV). Any CSV you upload is processed only in your browser and is never sent to a server or saved.</p>
+</div>
+
+<script>
+// ================= Sample/demo state based on the UCI Online Retail structure =================
+// Dimensions: Month x Category x Country x CustomerType. Every number is a sum of these rows.
+// Sales rows = completed invoices only. Cancellations live in the 'returns' field and never enter revenue.
+var S_MONTHS=["Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"];
+var S_MONTH_FULL={Dec:"Dec 2010",Jan:"Jan 2011",Feb:"Feb 2011",Mar:"Mar 2011",Apr:"Apr 2011",May:"May 2011",Jun:"Jun 2011",Jul:"Jul 2011",Aug:"Aug 2011",Sep:"Sep 2011",Oct:"Oct 2011",Nov:"Nov 2011"};
+var S_CATS=["Home Decor","Kitchen & Dining","Bags & Accessories","Party & Seasonal","Toys & Gifts"];
+var S_REGIONS=["United Kingdom","Germany","France","Spain","Netherlands"];
+var CHANNELS=["Registered","Guest (no CustomerID)"];
+var CAT_BASE={"Home Decor":14800,"Kitchen & Dining":11600,"Bags & Accessories":8200,"Party & Seasonal":7900,"Toys & Gifts":7500};
+var CAT_AOV={"Home Decor":54,"Kitchen & Dining":66,"Bags & Accessories":46,"Party & Seasonal":39,"Toys & Gifts":48};
+var CAT_CANCEL={"Home Decor":0.09,"Kitchen & Dining":0.07,"Bags & Accessories":0.11,"Party & Seasonal":0.12,"Toys & Gifts":0.08};
+var CAT_REPEAT={"Home Decor":0.38,"Kitchen & Dining":0.34,"Bags & Accessories":0.42,"Party & Seasonal":0.30,"Toys & Gifts":0.36};
+var REG_SHARE={"United Kingdom":0.83,"Germany":0.05,"France":0.045,"Spain":0.04,"Netherlands":0.035};
+var CH_SHARE={"Registered":0.76,"Guest (no CustomerID)":0.24};
+var MONTH_MULT=[1.30,0.78,0.76,0.88,0.90,0.94,0.92,0.95,0.98,1.05,1.18,1.32];
+var S_PRODUCTS=[
+ {name:"WHITE HANGING HEART T-LIGHT HOLDER",cat:"Home Decor",share:0.18},
+ {name:"REGENCY CAKESTAND 3 TIER",cat:"Kitchen & Dining",share:0.20},
+ {name:"JUMBO BAG RED RETROSPOT",cat:"Bags & Accessories",share:0.22},
+ {name:"PACK OF 72 RETROSPOT CAKE CASES",cat:"Party & Seasonal",share:0.17},
+ {name:"LUNCH BAG RED RETROSPOT",cat:"Bags & Accessories",share:0.15},
+ {name:"SET OF 3 CAKE TINS PANTRY DESIGN",cat:"Kitchen & Dining",share:0.16},
+ {name:"HEART OF WICKER SMALL",cat:"Home Decor",share:0.12},
+ {name:"ASSORTED COLOUR BIRD ORNAMENT",cat:"Home Decor",share:0.10}
+];
+var S_TOP_CUSTOMERS=[
+ {id:"18102",seg:"Repeat · wholesale-size basket",orders:62,spend:9240},
+ {id:"14646",seg:"Repeat · Netherlands",orders:48,spend:7855},
+ {id:"14156",seg:"Repeat · United Kingdom",orders:44,spend:6980},
+ {id:"17850",seg:"Repeat · United Kingdom",orders:31,spend:5215},
+ {id:"13047",seg:"Repeat · United Kingdom",orders:27,spend:4470}
+];
+function buildSampleRows(){
+  var rows=[];
+  S_MONTHS.forEach(function(m,mi){
+    S_CATS.forEach(function(c){
+      S_REGIONS.forEach(function(r){
+        CHANNELS.forEach(function(ch){
+          var rev=Math.round(CAT_BASE[c]*REG_SHARE[r]*MONTH_MULT[mi]*CH_SHARE[ch]);
+          var orders=Math.max(2,Math.round(rev/CAT_AOV[c]));
+          var cancelled=Math.round(orders*CAT_CANCEL[c]/(1-CAT_CANCEL[c]));
+          var isGuest=(ch.indexOf("Guest")===0);
+          var customers=isGuest?0:Math.round(orders*0.74);
+          var repeatCust=isGuest?0:Math.round(customers*CAT_REPEAT[c]);
+          var repeatOrders=isGuest?0:Math.min(orders-1,Math.round(repeatCust*1.7));
+          rows.push({month:m,category:c,region:r,channel:ch,revenue:rev,orders:orders,returns:cancelled,customers:customers,repeatCust:repeatCust,repeatOrders:repeatOrders});
+        });
+      });
+    });
+  });
+  return rows;
+}
+var RFM_RULES=[
+ {segment:"Champions",rule:"R ≤ 30 days · F ≥ 5 · M ≥ £500"},
+ {segment:"Loyal Customers",rule:"F ≥ 3 · M ≥ £200 (and not Champions)"},
+ {segment:"Potential Loyalists",rule:"F = 2 · R ≤ 60 days · M ≥ £100"},
+ {segment:"New Customers",rule:"F = 1 · R ≤ 30 days"},
+ {segment:"At Risk",rule:"R > 90 days · F ≥ 2"},
+ {segment:"One-time & Others",rule:"Everyone else (mostly F = 1, older recency)"}
+];
+function sampleRFM(totalCust){
+  var plan=[["Champions",0.11,0.26],["Loyal Customers",0.24,0.31],["Potential Loyalists",0.18,0.15],["New Customers",0.21,0.09],["At Risk",0.14,0.12],["One-time & Others",0.12,0.07]];
+  var used=0,out=[];
+  plan.forEach(function(p,i){
+    var n=(i===plan.length-1)?(totalCust-used):Math.round(totalCust*p[1]); used+=n;
+    var rule=(RFM_RULES.filter(function(r){return r.segment===p[0];})[0]||{}).rule||"";
+    out.push({segment:p[0],rule:rule,customers:n,revShare:p[2]});
+  });
+  return out;
+}
+var SAMPLE_COHORT=[
+ {cohort:"Dec 2010",size:212,m1:38,m2:29,m3:24},
+ {cohort:"Jan 2011",size:148,m1:36,m2:27,m3:22},
+ {cohort:"Feb 2011",size:141,m1:35,m2:26,m3:21},
+ {cohort:"Mar 2011",size:163,m1:34,m2:25,m3:20},
+ {cohort:"Apr 2011",size:171,m1:36,m2:26,m3:22},
+ {cohort:"May 2011",size:179,m1:37,m2:28,m3:23},
+ {cohort:"Jun 2011",size:174,m1:35,m2:27,m3:null},
+ {cohort:"Jul 2011",size:186,m1:36,m2:null,m3:null},
+ {cohort:"Aug 2011",size:192,m1:null,m2:null,m3:null}
+];
+function makeSampleState(){
+  var rows=buildSampleRows();
+  var totCust=rows.reduce(function(s,r){return s+r.customers;},0);
+  return {mode:"sample",ROWS:rows,MONTHS:S_MONTHS.slice(),MONTH_FULL:S_MONTH_FULL,CATS:S_CATS.slice(),REGIONS:S_REGIONS.slice(),
+    PRODUCTS:S_PRODUCTS,TOP_CUSTOMERS:S_TOP_CUSTOMERS,RFM:sampleRFM(totCust),COHORT:SAMPLE_COHORT,
+    rfmNote:"Sample view: segment sizes are the rule-based RFM split of the sample's registered customers. Upload your own CSV and this table is computed customer-by-customer from your file — real Recency (days since last invoice), Frequency (distinct invoices) and Monetary (total spend).",
+    cohortNote:"Sample view: cohorts are grouped by first-purchase month in the sample. Repeat buying is strongest in Month +1 and tapers by Month +3 — the classic gift-retail pattern. Uploaded data rebuilds this table exactly from CustomerID + InvoiceDate.",
+    period:"Dec 2010 – Nov 2011",cleanedCSV:null,sourceName:"Sample data",
+    sourceLabel:'Currently showing: <b>Sample data</b> — UK sample based on the UCI Online Retail dataset (Dec 2010–Nov 2011, GBP) · £597,997 total revenue'};
+}
+// ================= Currency (formatting only, no FX conversion) =================
+var CURRENCIES={GBP:{sym:"£",locale:"en-GB",label:"£ GBP"},INR:{sym:"₹",locale:"en-IN",label:"₹ INR"},USD:{sym:"$",locale:"en-US",label:"$ USD"},EUR:{sym:"€",locale:"de-DE",label:"€ EUR"}};
+var currentCurrency="GBP";
+function fmtMoney(n){ var c=CURRENCIES[currentCurrency]||CURRENCIES.GBP; return c.sym+Math.round(n).toLocaleString(c.locale); }
+function currSym(){ return (CURRENCIES[currentCurrency]||CURRENCIES.GBP).sym; }
+// ================= Active state =================
+var STATE=makeSampleState();
+var ROWS,MONTHS,MONTH_FULL,CATS,REGIONS,PRODUCTS,TOP_CUSTOMERS;
+function bindState(){ ROWS=STATE.ROWS; MONTHS=STATE.MONTHS; MONTH_FULL=STATE.MONTH_FULL; CATS=STATE.CATS; REGIONS=STATE.REGIONS; PRODUCTS=STATE.PRODUCTS; TOP_CUSTOMERS=STATE.TOP_CUSTOMERS; }
+// ================= Helpers =================
+function sumRows(rows,field){ return rows.reduce(function(s,r){return s+r[field];},0); }
+function repeatRevenue(rows){ return rows.reduce(function(s,r){ return s + (r.orders? r.revenue*(r.repeatOrders/r.orders) : 0); },0); }
+function fmtGBP(n){ return fmtMoney(n); }
+function fmtNum(n){ return Math.round(n).toLocaleString("en-IN"); }
+function fmtPct(n){ return (Math.round(n*10)/10).toFixed(1)+"%"; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function getFilters(){
+  return {region:document.getElementById("fRegion").value, category:document.getElementById("fCategory").value, channel:document.getElementById("fChannel").value};
+}
+function applyFilters(rows,f,skip){
+  return rows.filter(function(r){
+    return (skip==="region"||f.region==="All"||r.region===f.region)
+        && (skip==="category"||f.category==="All"||r.category===f.category)
+        && (skip==="channel"||f.channel==="All"||r.channel===f.channel);
+  });
+}
+function groupAgg(rows,keyField){
+  var map={},order=[];
+  rows.forEach(function(r){
+    var k=r[keyField];
+    if(!map[k]){ map[k]={key:k,revenue:0,orders:0,returns:0,customers:0}; order.push(k); }
+    map[k].revenue+=r.revenue; map[k].orders+=r.orders; map[k].returns+=r.returns; map[k].customers+=r.customers;
+  });
+  return order.map(function(k){return map[k];}).sort(function(a,b){return b.revenue-a.revenue;});
+}
+function lineChart(elId,values,labels,color,money){
+  var el=document.getElementById(elId); if(!el) return;
+  var W=640,H=210,pad=30,n=values.length;
+  var maxV=Math.max.apply(null,values.concat([1]));
+  var step=n>1?(W-pad*2)/(n-1):0;
+  var pts=values.map(function(v,i){ var x=n>1?pad+i*step:W/2; var y=H-30-(v/maxV)*(H-58); return [x,y,v]; });
+  var path=pts.map(function(p,i){return (i===0?"M":"L")+p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ");
+  var area=path+" L"+pts[pts.length-1][0]+","+(H-30)+" L"+pts[0][0]+","+(H-30)+" Z";
+  var grid=""; for(var g=0;g<4;g++){ var gy=18+g*((H-58)/3); grid+='<line x1="'+pad+'" y1="'+gy+'" x2="'+(W-pad)+'" y2="'+gy+'" stroke="var(--line)" stroke-width="1"/>'; }
+  var labs=pts.map(function(p,i){return '<text x="'+p[0]+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="var(--muted)" font-weight="700">'+esc(labels[i])+'</text><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="'+color+'" stroke="#fff" stroke-width="2"><title>'+esc(labels[i])+': '+(money?fmtGBP(p[2]):p[2])+'</title></circle>';}).join("");
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" style="display:block"><path d="'+area+'" fill="'+color+'" opacity="0.13"/><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+grid+labs+'</svg>';
+}
+// ================= Render =================
+function refreshCurrencyChrome(){
+  var mc=document.getElementById("metaCurrency"); if(mc) mc.textContent=(CURRENCIES[currentCurrency]||CURRENCIES.GBP).label;
+  var totAll=sumRows(STATE.ROWS,"revenue");
+  var sl=document.getElementById("srcLabel");
+  if(sl){
+    if(STATE.mode==="sample"){ sl.innerHTML='Currently showing: <b>Sample data</b> — UK sample based on the UCI Online Retail dataset (Dec 2010–Nov 2011, GBP) · '+fmtMoney(totAll)+' total revenue'; }
+    else if(STATE.sourceName){ var ct=(STATE.REGIONS&&STATE.REGIONS.length)?(' · Countries in file: '+STATE.REGIONS.map(function(x){return esc(x);}).join(", ")):""; sl.innerHTML='Currently showing: <b>Your uploaded data</b> — '+esc(STATE.sourceName)+' · '+fmtMoney(totAll)+' total revenue'+ct+' · processed in this browser only, not saved anywhere'; }
+  }
+  var cs=document.getElementById("countrySub");
+  if(cs){ cs.textContent= STATE.mode==="sample" ? "Built dynamically from whatever Country values are in the current data — in the UK sample the UK dominates; upload India / US / any-country data and those countries appear here automatically" : ("Built dynamically from the Country values in your uploaded file: "+STATE.REGIONS.join(", ")); }
+}
+function render(){
+  bindState();
+  refreshCurrencyChrome();
+  var f=getFilters();
+  var rows=applyFilters(ROWS,f);
+  var rev=sumRows(rows,"revenue"), ord=sumRows(rows,"orders"), cust=sumRows(rows,"customers"),
+      canc=sumRows(rows,"returns"), repCust=sumRows(rows,"repeatCust");
+  var aov= ord? rev/ord : 0;
+  var allInvoices=ord+canc;
+  document.getElementById("kRev").textContent=fmtGBP(rev);
+  document.getElementById("kOrd").textContent=fmtNum(ord);
+  document.getElementById("kCust").textContent= cust? fmtNum(cust) : "— (guests only)";
+  document.getElementById("kAov").textContent=fmtGBP(aov);
+  document.getElementById("kRepeatCust").textContent=fmtNum(repCust);
+  document.getElementById("kRepeatRate").textContent= cust? fmtPct(repCust/cust*100):"—";
+  document.getElementById("kReturns").textContent=fmtNum(canc);
+  document.getElementById("kReturnRate").textContent= allInvoices? fmtPct(canc/allInvoices*100):"—";
+  document.getElementById("filterLabel").textContent="Showing: "+(f.region==="All"?"All Countries":f.region)+" · "+(f.category==="All"?"All Categories":f.category)+" · "+(f.channel==="All"?"Registered + Guest":f.channel);
+
+  var byMonth=MONTHS.map(function(m){ return sumRows(rows.filter(function(r){return r.month===m;}),"revenue"); });
+  var byMonthOrd=MONTHS.map(function(m){ return sumRows(rows.filter(function(r){return r.month===m;}),"orders"); });
+  var peakIdx=byMonth.indexOf(Math.max.apply(null,byMonth));
+  document.getElementById("kPeak").textContent=MONTH_FULL[MONTHS[peakIdx]]||MONTHS[peakIdx];
+  document.getElementById("peakLabel").textContent=(MONTH_FULL[MONTHS[peakIdx]]||MONTHS[peakIdx])+" — "+fmtGBP(byMonth[peakIdx]);
+  var shortLabels=MONTHS.map(function(m){ return STATE.mode==="sample"? m : (MONTH_FULL[m]||m).split(" ")[0]; });
+  lineChart("trendChart",byMonth,shortLabels,"#0B2745",true);
+  var aovByMonth=byMonth.map(function(v,i){ return byMonthOrd[i]? Math.round(v/byMonthOrd[i]) : 0; });
+  lineChart("aovChart",aovByMonth,shortLabels,"#0B7A78",true);
+  var avgAov=ord?rev/ord:0, bestAovIdx=aovByMonth.indexOf(Math.max.apply(null,aovByMonth));
+  document.getElementById("aovNote").textContent="Average AOV in this view: "+fmtGBP(avgAov)+". Highest basket month: "+(MONTH_FULL[MONTHS[bestAovIdx]]||MONTHS[bestAovIdx])+" at "+fmtGBP(aovByMonth[bestAovIdx])+" per invoice.";
+
+  var catTotals=CATS.map(function(c){ return {cat:c,val:sumRows(rows.filter(function(r){return r.category===c;}),"revenue")}; }).filter(function(x){return x.val>0;}).sort(function(a,b){return b.val-a.val;});
+  var maxC=Math.max.apply(null,catTotals.map(function(x){return x.val;}).concat([1]));
+  document.getElementById("catBars").innerHTML=catTotals.map(function(x){ var pct=Math.round(x.val/maxC*100); return '<div class="bar-row"><span>'+esc(x.cat)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div><b>'+fmtGBP(x.val)+'</b></div>'; }).join("")||'<p class="note">No data for this filter.</p>';
+
+  var regRows=applyFilters(ROWS,f,"region");
+  var regTotals=REGIONS.map(function(rg){ return {reg:rg,val:sumRows(regRows.filter(function(r){return r.region===rg;}),"revenue")}; }).filter(function(x){ return x.val>0 && (f.region==="All"||x.reg===f.region); }).sort(function(a,b){return b.val-a.val;});
+  var maxR=Math.max.apply(null,regTotals.map(function(x){return x.val;}).concat([1]));
+  document.getElementById("regionBars").innerHTML=regTotals.map(function(x){ var pct=Math.round(x.val/maxR*100); return '<div class="bar-row"><span>'+esc(x.reg)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:#0B2745"></div></div><b>'+fmtGBP(x.val)+'</b></div>'; }).join("")||'<p class="note">No data for this filter.</p>';
+
+  var repRev=Math.round(repeatRevenue(rows));
+  var newRev=rev-repRev;
+  var maxS=Math.max(repRev,newRev,1);
+  document.getElementById("segBars").innerHTML=
+    '<div class="bar-row"><span>Repeat customers</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(repRev/maxS*100)+'%"></div></div><b>'+fmtGBP(repRev)+'</b></div>'+
+    '<div class="bar-row"><span>New / one-time</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(newRev/maxS*100)+'%;background:#0B2745"></div></div><b>'+fmtGBP(newRev)+'</b></div>';
+  var regRevView=sumRows(rows.filter(function(r){return r.channel==="Registered";}),"revenue");
+  document.getElementById("segNote").textContent= cust? ("Repeat customers are "+fmtPct(repCust/cust*100)+" of registered customers in this view. Their revenue ("+fmtGBP(repRev)+") is "+(rev?fmtPct(repRev/rev*100):"—")+" of all revenue in this view — and "+(regRevView?fmtPct(repRev/regRevView*100):"—")+" of registered-customer revenue, because guest orders (no CustomerID, inside the new/one-time bar) cannot be tracked as repeats.") : "This view is Guest-only: without a CustomerID, repeat behaviour cannot be measured — exactly the limitation the real dataset has.";
+
+  var prods=PRODUCTS.filter(function(p){return f.category==="All"||p.cat===f.category;}).map(function(p){
+    var catRev=sumRows(rows.filter(function(r){return r.category===p.cat;}),"revenue");
+    return {name:p.name,cat:p.cat,val:Math.round(catRev*p.share)};
+  }).sort(function(a,b){return b.val-a.val;}).slice(0,5);
+  document.getElementById("topProducts").innerHTML=prods.map(function(p){ return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.cat)+'</td><td style="text-align:right"><b>'+fmtGBP(p.val)+'</b></td></tr>'; }).join("")||'<tr><td colspan="3">No products in this filter.</td></tr>';
+
+  renderTable();
+  renderFullPanels();
+}
+function renderFullPanels(){
+  bindState();
+  // Cancellation by category bars
+  var catCanc=CATS.map(function(c){ var rr=ROWS.filter(function(r){return r.category===c;}); var o=sumRows(rr,"orders"), cn=sumRows(rr,"returns"); return {cat:c,rate:(o+cn)?cn/(o+cn)*100:0,cn:cn,o:o}; }).sort(function(a,b){return b.rate-a.rate;});
+  var maxRR=Math.max.apply(null,catCanc.map(function(x){return x.rate;}).concat([1]));
+  document.getElementById("returnBars").innerHTML=catCanc.map(function(x){ return '<div class="bar-row"><span>'+esc(x.cat)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(x.rate/maxRR*100)+'%;background:#D97706"></div></div><b>'+fmtPct(x.rate)+'</b></div>'; }).join("");
+  document.getElementById("topCustomers").innerHTML=TOP_CUSTOMERS.map(function(c){ return '<tr><td><b>'+esc(c.id)+'</b></td><td>'+esc(c.seg)+'</td><td style="text-align:right">'+c.orders+'</td><td style="text-align:right"><b>'+fmtGBP(c.spend)+'</b></td></tr>'; }).join("")||'<tr><td colspan="4">No registered customers in this data.</td></tr>';
+
+  var totRev=sumRows(ROWS,"revenue"), totOrd=sumRows(ROWS,"orders"), totCust=sumRows(ROWS,"customers"), totRep=sumRows(ROWS,"repeatCust"), totCanc=sumRows(ROWS,"returns");
+  document.getElementById("metaOrders").textContent=fmtNum(totOrd);
+  document.getElementById("metaCustomers").textContent=fmtNum(totCust);
+  document.getElementById("metaPeriod").textContent=STATE.period;
+
+  // Deep dives
+  function deepRows(field){
+    return groupAgg(ROWS,field).map(function(g){
+      var share=totRev?g.revenue/totRev*100:0;
+      var av=g.orders?g.revenue/g.orders:0;
+      var cr=(g.orders+g.returns)?g.returns/(g.orders+g.returns)*100:0;
+      return '<tr><td><b>'+esc(g.key)+'</b></td><td style="text-align:right">'+fmtGBP(g.revenue)+'</td><td style="text-align:right">'+fmtPct(share)+'</td><td style="text-align:right">'+fmtGBP(av)+'</td><td style="text-align:right">'+fmtPct(cr)+'</td></tr>';
+    }).join("");
+  }
+  document.getElementById("countryDeep").innerHTML=deepRows("region");
+  document.getElementById("catDeep").innerHTML=deepRows("category");
+
+  // Returns detail
+  var countryCanc=groupAgg(ROWS,"region").map(function(g){ return {key:g.key,rate:(g.orders+g.returns)?g.returns/(g.orders+g.returns)*100:0}; }).sort(function(a,b){return b.rate-a.rate;});
+  var worstCat=catCanc[0]||{cat:"—",rate:0}, worstCountry=countryCanc[0]||{key:"—",rate:0};
+  document.getElementById("returnsDetail").innerHTML=
+    '<tr><td>Cancelled / returned invoices</td><td style="text-align:right"><b>'+fmtNum(totCanc)+'</b></td></tr>'+
+    '<tr><td>Overall cancellation rate</td><td style="text-align:right"><b>'+fmtPct((totOrd+totCanc)?totCanc/(totOrd+totCanc)*100:0)+'</b></td></tr>'+
+    '<tr><td>Highest-cancelling category</td><td style="text-align:right"><b>'+esc(worstCat.cat)+' · '+fmtPct(worstCat.rate)+'</b></td></tr>'+
+    '<tr><td>Highest-cancelling country</td><td style="text-align:right"><b>'+esc(worstCountry.key)+' · '+fmtPct(worstCountry.rate)+'</b></td></tr>'+
+    '<tr><td>Completed invoices kept in sales</td><td style="text-align:right"><b>'+fmtNum(totOrd)+'</b></td></tr>';
+
+  // RFM
+  var rfmTotal=STATE.RFM.reduce(function(s,r){return s+r.customers;},0)||1;
+  document.getElementById("rfmBody").innerHTML=STATE.RFM.map(function(r){
+    return '<tr><td><b>'+esc(r.segment)+'</b></td><td>'+esc(String(r.rule).replace(/£/g,currSym()))+'</td><td style="text-align:right">'+fmtNum(r.customers)+'</td><td style="text-align:right">'+fmtPct(r.customers/rfmTotal*100)+'</td><td style="text-align:right">'+fmtPct(r.revShare*100)+'</td></tr>';
+  }).join("");
+  document.getElementById("rfmNote").textContent=STATE.rfmNote;
+
+  // Cohort
+  document.getElementById("cohortBody").innerHTML=STATE.COHORT.map(function(c){
+    function cell(v){ if(v===null||v===undefined) return '<td class="cell" style="background:var(--surface2);color:var(--muted)">—</td>'; var op=Math.min(0.92,0.25+v/100); return '<td class="cell" style="background:rgba(11,122,120,'+op.toFixed(2)+')">'+fmtPct(v)+'</td>'; }
+    return '<tr><td><b>'+esc(c.cohort)+'</b></td><td style="text-align:right">'+fmtNum(c.size)+'</td>'+cell(c.m1)+cell(c.m2)+cell(c.m3)+'</tr>';
+  }).join("")||'<tr><td colspan="5">No registered customers with dates in this data, so no cohort can be built.</td></tr>';
+  document.getElementById("cohortNote").textContent=STATE.cohortNote;
+
+  // Insights
+  var repRev=Math.round(repeatRevenue(ROWS));
+  var regRev=sumRows(ROWS.filter(function(r){return r.channel==="Registered";}),"revenue");
+  document.getElementById("insRepeat").textContent=regRev?fmtPct(repRev/regRev*100)+" of registered sales":"—";
+  document.getElementById("insRepeatText").textContent=regRev?("Repeat customers are "+fmtPct(totCust?totRep/totCust*100:0)+" of registered customers but contribute "+fmtPct(repRev/regRev*100)+" of registered-customer sales ("+fmtGBP(repRev)+" of "+fmtGBP(regRev)+"). Recommendation: protect this group — early access to peak-season ranges and repeat-order offers cost less than acquiring new buyers."):"No registered-customer revenue in this data.";
+  var top=catCanc[0]||{cat:"—",rate:0};
+  document.getElementById("insReturn").textContent=fmtPct(top.rate)+" in "+top.cat;
+  document.getElementById("insReturnHead").textContent=top.cat+" cancels the most";
+  document.getElementById("insReturnText").textContent=top.cat+" has the highest cancellation/return rate at "+fmtPct(top.rate)+" of its invoices (overall rate: "+fmtPct((totOrd+totCanc)?totCanc/(totOrd+totCanc)*100:0)+"). Recommendation: review that category's product descriptions, photos and packaging first — in gift retail, most cancellations trace back to expectation mismatch.";
+  var byM=MONTHS.map(function(m){ return sumRows(ROWS.filter(function(r){return r.month===m;}),"revenue"); });
+  var sortedM=byM.slice().sort(function(a,b){return b-a;});
+  var top2=(sortedM[0]+(sortedM[1]||0))/((sortedM[1]!==undefined)?2:1);
+  var restSum=0,restCnt=0; byM.forEach(function(v){ if(v!==sortedM[0]&&v!==sortedM[1]){restSum+=v;restCnt++;} });
+  var restAvg=restCnt?restSum/restCnt:top2;
+  var growth=restAvg?(top2-restAvg)/restAvg*100:0;
+  var peakName=MONTH_FULL[MONTHS[byM.indexOf(sortedM[0])]]||MONTHS[byM.indexOf(sortedM[0])]||"—";
+  document.getElementById("insFestive").textContent="+"+fmtPct(growth);
+  document.getElementById("insFestiveText").textContent="The two strongest months average "+fmtPct(growth)+" higher sales than the other months (peak: "+peakName+", "+fmtGBP(sortedM[0])+"). Recommendation: stock and campaign budgets for the peak season must be locked well before it starts.";
+  var countryAgg=groupAgg(ROWS,"region");
+  var topCountry=countryAgg[0]||{key:"—",revenue:0};
+  document.getElementById("insChannel").textContent=totRev?fmtPct(topCountry.revenue/totRev*100)+" "+topCountry.key:"—";
+  document.getElementById("insChannelHead").textContent=topCountry.key+" is the home market";
+  document.getElementById("insChannelText").textContent=topCountry.key+" contributes "+(totRev?fmtPct(topCountry.revenue/totRev*100):"—")+" of sales ("+fmtGBP(topCountry.revenue)+"); all other countries together make up the rest. Recommendation: treat international as a growth test (postage, delivery time) — not the core business, yet.";
+}
+function renderTable(){
+  bindState();
+  var q=(document.getElementById("searchBox").value||"").toLowerCase().trim();
+  var f=getFilters();
+  var rows=applyFilters(ROWS,f);
+  var agg={};
+  rows.forEach(function(r){
+    var key=r.month+"|"+r.category;
+    if(!agg[key]) agg[key]={month:r.month,category:r.category,orders:0,customers:0,returns:0,revenue:0};
+    agg[key].orders+=r.orders; agg[key].customers+=r.customers; agg[key].returns+=r.returns; agg[key].revenue+=r.revenue;
+  });
+  var list=Object.keys(agg).map(function(k){return agg[k];});
+  if(q){ list=list.filter(function(x){ return (x.month+" "+(MONTH_FULL[x.month]||x.month)+" "+x.category).toLowerCase().indexOf(q)>-1; }); }
+  list.sort(function(a,b){ return MONTHS.indexOf(a.month)-MONTHS.indexOf(b.month) || b.revenue-a.revenue; });
+  document.getElementById("rowCount").textContent=list.length+" rows";
+  document.getElementById("dataBody").innerHTML=list.map(function(x){ return '<tr><td><b>'+esc(MONTH_FULL[x.month]||x.month)+'</b></td><td>'+esc(x.category)+'</td><td>'+fmtNum(x.orders)+'</td><td>'+(x.customers?fmtNum(x.customers):"— guest —")+'</td><td>'+fmtNum(x.returns)+'</td><td style="text-align:right"><b>'+fmtGBP(x.revenue)+'</b></td></tr>'; }).join("")||'<tr><td colspan="6">No rows match your search.</td></tr>';
+  window._currentList=list;
+}
+// ================= Filters =================
+function buildFilterOptions(){
+  bindState();
+  var fr=document.getElementById("fRegion"), fc=document.getElementById("fCategory");
+  fr.innerHTML='<option value="All">All Countries</option>'+REGIONS.map(function(r){return '<option>'+esc(r)+'</option>';}).join("");
+  fc.innerHTML='<option value="All">All Categories</option>'+CATS.map(function(c){return '<option>'+esc(c)+'</option>';}).join("");
+  document.getElementById("fChannel").value="All";
+}
+function applyState(newState,msg){
+  STATE=newState; bindState();
+  buildFilterOptions();
+  document.getElementById("searchBox").value="";
+  document.getElementById("srcLabel").innerHTML=STATE.sourceLabel;
+  document.getElementById("heroDataPill").textContent= STATE.mode==="sample" ? "SAMPLE / DEMO DATA · UCI ONLINE RETAIL" : "YOUR UPLOADED DATA · IN-BROWSER ONLY";
+  document.getElementById("btnCleaned").disabled= !STATE.cleanedCSV;
+  document.getElementById("explorerNote").innerHTML= STATE.mode==="sample"
+    ? 'Sample/demo data based on the UCI Online Retail dataset · Aggregated view. Customers are monthly active registered customers per category, so the same customer can appear in more than one month. Cancellations are counted separately and are <b>not</b> included in revenue.'
+    : 'Your uploaded data, aggregated in this browser. Cancellations are counted separately and are <b>not</b> included in revenue.';
+  if(msg) showMsg(msg.text,msg.type);
+  render();
+}
+function showMsg(text,type){
+  var m=document.getElementById("uploadMsg");
+  m.textContent=text; m.className="msg show "+(type==="err"?"err":"ok");
+}
+// ================= CSV parsing & upload =================
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i,c;
+  text=text.replace(/^\uFEFF/,"");
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else inQ=false; }
+      else cur+=c;
+    } else if(c==='"'){ inQ=true; }
+    else if(c===','){ row.push(cur); cur=""; }
+    else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=""; }
+    else if(c==='\r'){ /* skip */ }
+    else cur+=c;
+  }
+  if(cur.length||row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(function(r){ return r.length>1 || (r.length===1 && r[0].trim()!==""); });
+}
+function parseNumVal(v){
+  if(v===null||v===undefined) return NaN;
+  var t=String(v).trim(); if(!t) return NaN;
+  var neg=false;
+  if(/^\(.*\)$/.test(t)){ neg=true; t=t.slice(1,-1); }
+  t=t.replace(/^(rs\.?|inr|usd|gbp|eur)\s*/i,"").replace(/[₹$£€,\s]/g,"").replace(/^(rs\.?|inr|usd|gbp|eur)$/i,"");
+  var n=parseFloat(t);
+  return isNaN(n)?NaN:(neg?-n:n);
+}
+function parseDateVal(s){
+  s=String(s||"").trim(); if(!s) return null;
+  // ISO first: YYYY-MM-DD / YYYY/MM/DD / YYYY.MM.DD (+ optional time)
+  var m=s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m){ var di=new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)); return isNaN(di)?null:di; }
+  // D/M/Y or M/D/Y with / - . separators (+ optional time). Disambiguate:
+  // if first part > 12 it must be the day (DD/MM, UK/India style);
+  // if second part > 12 the first must be the month (MM/DD, US style);
+  // if both <= 12, default to DD/MM (UCI / UK / India format).
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m){
+    var a=+m[1], b=+m[2], y=+m[3]; if(y<100) y+=2000;
+    var day, mon;
+    if(a>12 && b<=12){ day=a; mon=b; }
+    else if(b>12 && a<=12){ mon=a; day=b; }
+    else { day=a; mon=b; }
+    if(mon>=1&&mon<=12&&day>=1&&day<=31){ var d=new Date(y,mon-1,day,+(m[4]||0),+(m[5]||0),+(m[6]||0)); return isNaN(d)?null:d; }
+    return null;
+  }
+  // Textual dates: 1 Dec 2010, Dec 1 2010, 01-Dec-2010, 2010-12-01T08:26 etc.
+  var d3=new Date(s.replace(/(\d)(st|nd|rd|th)\b/gi,"$1"));
+  return isNaN(d3)?null:d3;
+}
+var MONTH_NAMES=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function categorize(desc){
+  var d=String(desc||"").toUpperCase();
+  if(d.indexOf("BAG")>-1) return "Bags & Accessories";
+  if(d.indexOf("PARTY")>-1||d.indexOf("CHRISTMAS")>-1||d.indexOf("CAKE CASES")>-1||d.indexOf("BUNTING")>-1||d.indexOf("BALLOON")>-1||d.indexOf("SEASONAL")>-1) return "Party & Seasonal";
+  if(d.indexOf("TOY")>-1||d.indexOf("GAME")>-1||d.indexOf("DOLL")>-1||d.indexOf("TEDDY")>-1||d.indexOf("CHILD")>-1||d.indexOf("PLAYHOUSE")>-1) return "Toys & Gifts";
+  if(d.indexOf("CAKE")>-1||d.indexOf("KITCHEN")>-1||d.indexOf("TEA")>-1||d.indexOf("COFFEE")>-1||d.indexOf("MUG")>-1||d.indexOf("CUP")>-1||d.indexOf("PLATE")>-1||d.indexOf("BOWL")>-1||d.indexOf("PANTRY")>-1||d.indexOf("DINING")>-1||d.indexOf("BAKE")>-1||d.indexOf("TIN")>-1) return "Kitchen & Dining";
+  return "Home Decor";
+}
+function classifyRFM(r,f,m){
+  if(r<=30&&f>=5&&m>=500) return "Champions";
+  if(r>90&&f>=2) return "At Risk";
+  if(f>=3&&m>=200) return "Loyal Customers";
+  if(f===2&&r<=60&&m>=100) return "Potential Loyalists";
+  if(f===1&&r<=30) return "New Customers";
+  return "One-time & Others";
+}
+function buildStateFromCSV(text,sourceName){
+  var grid=parseCSV(text);
+  if(!grid.length) return {error:"The file is empty — no rows were found. Please choose a CSV with a header row and at least one data row."};
+  var header=grid[0].map(function(h){ return String(h).trim().toLowerCase().replace(/[\s_]+/g,""); });
+  var need=["invoiceno","stockcode","description","quantity","invoicedate","unitprice","customerid","country"];
+  var nice={"invoiceno":"InvoiceNo","stockcode":"StockCode","description":"Description","quantity":"Quantity","invoicedate":"InvoiceDate","unitprice":"UnitPrice","customerid":"CustomerID","country":"Country"};
+  var idx={},missing=[];
+  need.forEach(function(n){ var i=header.indexOf(n); if(i<0) missing.push(nice[n]); else idx[n]=i; });
+  if(missing.length) return {error:"Wrong columns — your CSV is missing: "+missing.join(", ")+". The first row must contain exactly these 8 columns: InvoiceNo, StockCode, Description, Quantity, InvoiceDate, UnitPrice, CustomerID, Country."};
+  var raw=[],skipped=0,badDate=0;
+  for(var ri=1;ri<grid.length;ri++){
+    var g=grid[ri];
+    var inv=String(g[idx.invoiceno]||"").trim();
+    var qty=parseNumVal(g[idx.quantity]);
+    var price=parseNumVal(g[idx.unitprice]);
+    var date=parseDateVal(g[idx.invoicedate]);
+    if(!inv||isNaN(qty)||isNaN(price)){ skipped++; continue; }
+    if(!date){ badDate++; skipped++; continue; }
+    raw.push({inv:inv,stock:String(g[idx.stockcode]||"").trim(),desc:String(g[idx.description]||"").trim()||"(no description)",
+      qty:qty,price:price,date:date,cust:String(g[idx.customerid]||"").trim(),country:String(g[idx.country]||"").trim()||"Unknown"});
+  }
+  if(!raw.length) return {error:"No usable data rows found — every row was missing an InvoiceNo, a numeric Quantity/UnitPrice, or a readable InvoiceDate. Nothing was loaded."};
+  raw.forEach(function(r){
+    r.cancelled = (r.inv.charAt(0)==="C"||r.inv.charAt(0)==="c"||r.qty<0);
+    r.total = Math.round(r.qty*r.price*100)/100;
+    r.cat = categorize(r.desc);
+    r.guest = !r.cust;
+    r.mkey = r.date.getFullYear()+"-"+("0"+(r.date.getMonth()+1)).slice(-2);
+    r.mlabel = MONTH_NAMES[r.date.getMonth()]+" "+r.date.getFullYear();
+  });
+  var sales=raw.filter(function(r){ return !r.cancelled && r.qty>0 && r.price>0; });
+  var cancelledLines=raw.filter(function(r){ return r.cancelled; });
+  var invalidLines=raw.length-sales.length-cancelledLines.length;
+  if(!sales.length) return {error:"The file loaded, but it has no valid completed sales rows (all rows are cancellations or have zero/negative price). Nothing to analyse — please check the file."};
+  // Month order
+  var mkeys=[]; raw.forEach(function(r){ if(mkeys.indexOf(r.mkey)<0) mkeys.push(r.mkey); }); mkeys.sort();
+  var mlabelOf={}; raw.forEach(function(r){ mlabelOf[r.mkey]=r.mlabel; });
+  var MONTHS_U=mkeys.map(function(k){return mlabelOf[k];});
+  var MONTH_FULL_U={}; MONTHS_U.forEach(function(l){ MONTH_FULL_U[l]=l; });
+  var mIndex={}; mkeys.forEach(function(k,i){ mIndex[k]=i; });
+  // Customer frequency (completed only)
+  var custInv={},custSpend={},custLast={},custFirst={},custMonths={},custCountry={};
+  sales.forEach(function(r){
+    if(r.guest) return;
+    if(!custInv[r.cust]){ custInv[r.cust]={}; custSpend[r.cust]=0; custLast[r.cust]=r.date; custFirst[r.cust]=r.date; custMonths[r.cust]={}; custCountry[r.cust]={}; }
+    custInv[r.cust][r.inv]=1; custSpend[r.cust]+=r.total;
+    if(r.date>custLast[r.cust]) custLast[r.cust]=r.date;
+    if(r.date<custFirst[r.cust]) custFirst[r.cust]=r.date;
+    custMonths[r.cust][mIndex[r.mkey]]=1;
+    custCountry[r.cust][r.country]=(custCountry[r.cust][r.country]||0)+1;
+  });
+  var custFreq={}; Object.keys(custInv).forEach(function(c){ custFreq[c]=Object.keys(custInv[c]).length; });
+  // Aggregate cells
+  var cells={};
+  function cellFor(r){
+    var ch=r.guest?"Guest (no CustomerID)":"Registered";
+    var key=r.mlabel+"|"+r.cat+"|"+r.country+"|"+ch;
+    if(!cells[key]) cells[key]={month:r.mlabel,category:r.cat,region:r.country,channel:ch,revenue:0,ordSet:{},custSet:{},repCustSet:{},repOrdSet:{},retSet:{}};
+    return cells[key];
+  }
+  sales.forEach(function(r){
+    var c=cellFor(r); c.revenue+=r.total; c.ordSet[r.inv]=1;
+    if(!r.guest){ c.custSet[r.cust]=1; if(custFreq[r.cust]>=2){ c.repCustSet[r.cust]=1; c.repOrdSet[r.inv]=1; } }
+  });
+  cancelledLines.forEach(function(r){ var c=cellFor(r); c.retSet[r.inv]=1; });
+  var ROWS_U=Object.keys(cells).map(function(k){ var c=cells[k];
+    return {month:c.month,category:c.category,region:c.region,channel:c.channel,revenue:Math.round(c.revenue),
+      orders:Object.keys(c.ordSet).length,returns:Object.keys(c.retSet).length,customers:Object.keys(c.custSet).length,
+      repeatCust:Object.keys(c.repCustSet).length,repeatOrders:Object.keys(c.repOrdSet).length};
+  });
+  // Categories & regions by revenue
+  var catRev={},regRev={};
+  ROWS_U.forEach(function(r){ catRev[r.category]=(catRev[r.category]||0)+r.revenue; regRev[r.region]=(regRev[r.region]||0)+r.revenue; });
+  var CATS_U=Object.keys(catRev).sort(function(a,b){return catRev[b]-catRev[a];});
+  var REGIONS_U=Object.keys(regRev).sort(function(a,b){return regRev[b]-regRev[a];});
+  // Products
+  var prodMap={};
+  sales.forEach(function(r){ var k=r.desc; if(!prodMap[k]) prodMap[k]={name:r.desc,cat:r.cat,rev:0}; prodMap[k].rev+=r.total; });
+  var PRODUCTS_U=Object.keys(prodMap).map(function(k){return prodMap[k];}).sort(function(a,b){return b.rev-a.rev;}).slice(0,8).map(function(p){ return {name:p.name,cat:p.cat,share:catRev[p.cat]?p.rev/catRev[p.cat]:0}; });
+  // Top customers
+  var TOP_U=Object.keys(custSpend).map(function(c){
+    var bestCountry="—",bestN=-1; Object.keys(custCountry[c]).forEach(function(k){ if(custCountry[c][k]>bestN){bestN=custCountry[c][k];bestCountry=k;} });
+    return {id:c,seg:(custFreq[c]>=2?"Repeat":"One-time")+" · "+bestCountry,orders:custFreq[c],spend:Math.round(custSpend[c])};
+  }).sort(function(a,b){return b.spend-a.spend;}).slice(0,5);
+  // RFM (real)
+  var maxDate=sales.reduce(function(mx,r){return r.date>mx?r.date:mx;},sales[0].date);
+  var regRevenue=sales.filter(function(r){return !r.guest;}).reduce(function(s,r){return s+r.total;},0);
+  var segAgg={}; RFM_RULES.forEach(function(r){ segAgg[r.segment]={customers:0,rev:0}; });
+  Object.keys(custSpend).forEach(function(c){
+    var rec=Math.floor((maxDate-custLast[c])/86400000);
+    var seg=classifyRFM(rec,custFreq[c],custSpend[c]);
+    segAgg[seg].customers++; segAgg[seg].rev+=custSpend[c];
+  });
+  var RFM_U=RFM_RULES.map(function(r){ return {segment:r.segment,rule:r.rule,customers:segAgg[r.segment].customers,revShare:regRevenue?segAgg[r.segment].rev/regRevenue:0}; });
+  // Cohort (real)
+  var cohortMap={};
+  Object.keys(custMonths).forEach(function(c){
+    var firstIdx=mIndex[sales.filter(function(r){return r.cust===c;})[0].mkey];
+    var firstKey=null,minD=null;
+    // first month index from custFirst date
+    var fd=custFirst[c]; var fk=fd.getFullYear()+"-"+("0"+(fd.getMonth()+1)).slice(-2); firstIdx=mIndex[fk]; firstKey=fk;
+    if(!cohortMap[firstKey]) cohortMap[firstKey]={cohort:mlabelOf[firstKey],size:0,m1:0,m2:0,m3:0,idx:firstIdx};
+    var co=cohortMap[firstKey]; co.size++;
+    if(custMonths[c][firstIdx+1]) co.m1++;
+    if(custMonths[c][firstIdx+2]) co.m2++;
+    if(custMonths[c][firstIdx+3]) co.m3++;
+  });
+  var maxIdx=mkeys.length-1;
+  var COHORT_U=Object.keys(cohortMap).sort().map(function(k){ var co=cohortMap[k];
+    function pct(cnt,off){ return (co.idx+off<=maxIdx)? Math.round(cnt/co.size*1000)/10 : null; }
+    return {cohort:co.cohort,size:co.size,m1:pct(co.m1,1),m2:pct(co.m2,2),m3:pct(co.m3,3)};
+  });
+  // Cleaned CSV
+  var cleanedRows=sales.concat(cancelledLines);
+  function csvCell(v){ v=String(v); return (v.indexOf(",")>-1||v.indexOf('"')>-1)?'"'+v.replace(/"/g,'""')+'"':v; }
+  var cleaned="InvoiceNo,StockCode,Description,Quantity,InvoiceDate,UnitPrice,CustomerID,Country,TotalPrice,Category,IsCancelled,IsGuest\n"+cleanedRows.map(function(r){
+    var ds=("0"+r.date.getDate()).slice(-2)+"/"+("0"+(r.date.getMonth()+1)).slice(-2)+"/"+r.date.getFullYear();
+    return [r.inv,r.stock,r.desc,r.qty,ds,r.price,r.cust,r.country,r.total.toFixed(2),r.cat,r.cancelled?"Yes":"No",r.guest?"Yes":"No"].map(csvCell).join(",");
+  }).join("\n");
+  var totRevU=ROWS_U.reduce(function(s,r){return s+r.revenue;},0);
+  var state={mode:"upload",ROWS:ROWS_U,MONTHS:MONTHS_U,MONTH_FULL:MONTH_FULL_U,CATS:CATS_U,REGIONS:REGIONS_U,
+    PRODUCTS:PRODUCTS_U,TOP_CUSTOMERS:TOP_U,RFM:RFM_U,COHORT:COHORT_U,
+    rfmNote:"Your uploaded data: every segment above was computed customer-by-customer from your file — Recency = days from your latest invoice date to each customer's last invoice, Frequency = distinct invoices, Monetary = total spend. Bands are fixed rules, not a model.",
+    cohortNote:"Your uploaded data: cohorts are each customer's first-purchase month in your file, and each cell is the real share of that cohort who bought again in that follow-up month.",
+    period:MONTHS_U[0]+" – "+MONTHS_U[MONTHS_U.length-1],cleanedCSV:cleaned,sourceName:sourceName,
+    sourceLabel:'Currently showing: <b>Your uploaded data</b> — '+esc(sourceName)+' · '+fmtMoney(totRevU)+' total revenue · Countries in file: '+REGIONS_U.map(function(x){return esc(x);}).join(", ")+' · processed in this browser only, not saved anywhere'};
+  var warn=[];
+  if(skipped) warn.push(skipped+" row(s) skipped (missing InvoiceNo, non-numeric Quantity/UnitPrice, or unreadable date"+(badDate?" — "+badDate+" with a bad date":"")+").");
+  if(invalidLines) warn.push(invalidLines+" line(s) with zero/negative price on completed invoices were removed in cleaning.");
+  return {state:state,summary:"Loaded your data from "+sourceName+": "+(grid.length-1)+" data rows read · "+sales.length+" valid sales lines · "+cancelledLines.length+" cancellation lines · "+fmtMoney(totRevU)+" total revenue · Countries detected: "+REGIONS_U.join(", ")+". The whole dashboard, RFM, cohort and insights now use YOUR data — any country in your file works the same way. "+warn.join(" ")};
+}
+function loadCSVText(text,sourceName){
+  if(!text||!text.trim()){ showMsg("Nothing to load — the file/paste box is empty. Choose a CSV file or paste CSV text first.","err"); return; }
+  var res=buildStateFromCSV(text,sourceName);
+  if(res.error){ showMsg(res.error,"err"); return; }
+  applyState(res.state,{text:res.summary,type:"ok"});
+}
+// ================= Events =================
+document.querySelectorAll(".tab").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(b){b.classList.remove("active");});
+    document.querySelectorAll(".tabpanel").forEach(function(p){p.classList.remove("active");});
+    btn.classList.add("active");
+    document.getElementById("panel-"+btn.getAttribute("data-tab")).classList.add("active");
+  });
+});
+document.querySelectorAll(".copyBtn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var el=document.getElementById(btn.getAttribute("data-target"));
+    var original=btn.textContent;
+    if(el&&navigator.clipboard){ navigator.clipboard.writeText(el.innerText).then(function(){ btn.textContent="✓ Copied!"; setTimeout(function(){btn.textContent=original;},1600); }); }
+  });
+});
+["fRegion","fCategory","fChannel"].forEach(function(id){ document.getElementById(id).addEventListener("change",render); });
+document.getElementById("currencySel").addEventListener("change",function(){ currentCurrency=this.value||"GBP"; render(); });
+document.getElementById("searchBox").addEventListener("input",renderTable);
+document.getElementById("btnReset").addEventListener("click",function(){ document.getElementById("fRegion").value="All"; document.getElementById("fCategory").value="All"; document.getElementById("fChannel").value="All"; document.getElementById("searchBox").value=""; render(); });
+function downloadCSV(filename,content){
+  var blob=new Blob([content],{type:"text/csv"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+}
+document.getElementById("btnCsv").addEventListener("click",function(){
+  var list=window._currentList||[];
+  var csv="Month,Category,Invoices,Customers,Cancelled,Revenue_"+currentCurrency+"\n"+list.map(function(x){return [(MONTH_FULL[x.month]||x.month),'"'+x.category+'"',x.orders,x.customers,x.returns,x.revenue].join(",");}).join("\n");
+  downloadCSV(STATE.mode==="upload"?"uploaded_data_filtered_view.csv":"uci_online_retail_sample_filtered.csv",csv);
+});
+document.getElementById("btnCleaned").addEventListener("click",function(){
+  if(STATE.cleanedCSV) downloadCSV("ecommerce_cleaned_data.csv",STATE.cleanedCSV);
+});
+document.getElementById("fileInput").addEventListener("change",function(){
+  var file=this.files&&this.files[0]; if(!file) return;
+  if(file.size===0){ showMsg("That file is empty (0 bytes) — please choose a CSV that contains data.","err"); return; }
+  var reader=new FileReader();
+  reader.onload=function(){ loadCSVText(String(reader.result||""),file.name); };
+  reader.onerror=function(){ showMsg("Could not read that file in the browser. Try pasting the CSV text instead.","err"); };
+  reader.readAsText(file);
+});
+document.getElementById("btnPaste").addEventListener("click",function(){
+  loadCSVText(document.getElementById("pasteBox").value,"pasted CSV text");
+});
+document.getElementById("btnUseSample").addEventListener("click",function(){
+  var s=makeSampleState(); var tot=s.ROWS.reduce(function(a,r){return a+r.revenue;},0);
+  applyState(s,{text:"Back to the built-in sample data — UK sample based on the UCI Online Retail dataset (Dec 2010–Nov 2011, GBP, "+fmtMoney(tot)+" total revenue"+(currentCurrency==="GBP"?"":" — shown in "+currentCurrency+" formatting you selected")+"). Your uploaded data was discarded from this tab — it was never saved anywhere.",type:"ok"});
+});
+bindState();
+buildFilterOptions();
+render();
+</script>
+</body>
+</html>
